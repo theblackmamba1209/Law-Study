@@ -123,7 +123,7 @@ add(['rpc|article-100', 'rpc|article-318', 'civil|article-29'], E(
 # ---------------------------------------------------------------- RPC Book II — rape
 add(['rpc|article-266-a', 'rpc|article-266-b'], E(
     'People v. ABC260708', 'G.R. No. 260708', 'January 23, 2024', 'En Banc',
-    'Guidelines on how rape is designated and penalised. The label “qualified statutory rape” should not be used; the decision sets out the correct designation for each combination of the victim’s age and qualifying circumstances, and the statutory age is below 12 for acts before RA 11648 (2022) and below 16 after it.',
+    'Guidelines on how rape is designated and penalized. The label “qualified statutory rape” should not be used; the decision sets out the correct designation for each combination of the victim’s age and qualifying circumstances, and the statutory age is below 12 for acts before RA 11648 (2022) and below 16 after it.',
     'Read with Art. 266-B (penalties) and the RA 11648 amendment shown on this article.',
     'report', [{'t': 'SC En Banc decision (as reported)'}], ['nomenclature', 'RA 11648']))
 add(['rpc|article-266-a'], E(

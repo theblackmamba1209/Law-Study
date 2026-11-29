@@ -6,7 +6,7 @@ silently drift from the rule it explains (periods, numbers, key terms).
 """
 
 ULAS = {'t': 'Rules on the Unified Legal Aid Service (ULAS), A.M. No. 22-11-01-SC', 's': 'The current framework for compulsory free legal aid by every lawyer; de officio and limited legal services count toward it.', 'u': 'https://sc.judiciary.gov.ph/'}
-MCLE = {'t': 'Mandatory Continuing Legal Education, B.M. No. 850, as amended', 's': 'The units every practising lawyer must complete each compliance period; the duty in Sec. 24 to “participate in continuing legal education programs” is enforced through it.', 'u': 'https://sc.judiciary.gov.ph/'}
+MCLE = {'t': 'Mandatory Continuing Legal Education, B.M. No. 850, as amended', 's': 'The units every practicing lawyer must complete each compliance period; the duty in Sec. 24 to “participate in continuing legal education programs” is enforced through it.', 'u': 'https://sc.judiciary.gov.ph/'}
 CLEP = {'t': 'Revised Law Student Practice Rule (Rule 138-A), A.M. No. 19-03-24-SC', 's': 'Certified law students may give limited legal services and appear in court through a law school clinic, always under a supervising lawyer.', 'u': 'https://sc.judiciary.gov.ph/'}
 R139A = {'t': 'Rule 139-A of the Rules of Court (Integrated Bar of the Philippines)', 's': 'Every lawyer is a member of the IBP and pays annual dues. Default for six months warrants suspension of IBP membership; default for one year is a ground to remove the lawyer’s name from the Roll of Attorneys.', 'u': ''}
 RA6713 = {'t': 'R.A. No. 6713 (Code of Conduct and Ethical Standards for Public Officials and Employees, 1989)', 's': 'Section 7 prohibits, among others, a financial or material interest in any transaction requiring the approval of one’s office, and soliciting or accepting gifts in connection with official duties.', 'u': ''}
@@ -92,15 +92,15 @@ def add(n):
       d=[{'n': 'Linsangan v. Tolentino', 'c': 'A.C. No. 6672, September 4, 2009', 'h': 'A lawyer whose agent persuaded another lawyer’s clients to transfer their cases to him was suspended, among others, for encroaching on that lawyer’s professional employment.', 'r': 'Encroachment by inducing clients to switch.'}])
     m('canon-ii-sec-25', 'A solo practitioner has no partner to catch what falls through: he or she must make sure every matter that needs a lawyer’s skill and judgment is handled promptly and competently.',
       chk=['solo practice'])
-    m('canon-ii-sec-26', 'A law firm is an office, partnership or association made up only of lawyers practising law and holding themselves out as such. Its name may not be false, misleading or assumed. A deceased, incapacitated or retired partner’s name may stay, if the firm says so in all its communications.',
+    m('canon-ii-sec-26', 'A law firm is an office, partnership or association made up only of lawyers practicing law and holding themselves out as such. Its name may not be false, misleading or assumed. A deceased, incapacitated or retired partner’s name may stay, if the firm says so in all its communications.',
       chk=['deceased, incapacitated, or retired'],
       t=['Only lawyers: a firm with non-lawyer partners is not a law firm under the CPRA.', 'The 1988 rule allowed only a deceased partner’s name; the CPRA adds incapacitated and retired partners.'],
       o='Rule 3.02',
-      d=[{'n': 'In re: Petition for Authority to Continue Use of the Firm Name “Sycip, Salazar, Feliciano, Hernandez & Castillo”', 'c': '92 SCRA 1 (1979)', 'h': 'The Court then refused to let firms keep the names of deceased partners: a firm name should identify the lawyers who actually practise in it, and a partnership for the practice of law is not a business that can trade on a name.', 'r': 'The old rule — later relaxed by Rule 3.02 (1988) and Sec. 26 (2023).'}])
-    m('canon-ii-sec-27', 'A partner who takes public office must withdraw from the firm, and his or her name must come off the firm name — unless the law allows that office to practise law at the same time.',
+      d=[{'n': 'In re: Petition for Authority to Continue Use of the Firm Name “Sycip, Salazar, Feliciano, Hernandez & Castillo”', 'c': '92 SCRA 1 (1979)', 'h': 'The Court then refused to let firms keep the names of deceased partners: a firm name should identify the lawyers who actually practice in it, and a partnership for the practice of law is not a business that can trade on a name.', 'r': 'The old rule — later relaxed by Rule 3.02 (1988) and Sec. 26 (2023).'}])
+    m('canon-ii-sec-27', 'A partner who takes public office must withdraw from the firm, and his or her name must come off the firm name — unless the law allows that office to practice law at the same time.',
       chk=['assumes public office'],
       o='Rule 3.03',
-      w='So that the firm does not trade on the influence of an official who is not practising with it.')
+      w='So that the firm does not trade on the influence of an official who is not practicing with it.')
     m('canon-ii-sec-28', 'Government lawyers answer to the CPRA, to R.A. No. 6713, and to other laws on public officers. Discipline under the CPRA is separate from any liability under those other laws.',
       chk=['separate and distinct'],
       t=['Separate and distinct: an Ombudsman or Civil Service ruling does not bar — and is not required for — discipline as a lawyer. (But see Canon VI, Sec. 2: such complaints are filed only with the Supreme Court.)'],
@@ -177,10 +177,10 @@ def add(n):
       chk=['junior colleagues'])
     m('canon-iii-sec-26', 'Pay IBP dues promptly unless a law or rule expressly exempts you.',
       chk=['membership dues'],
-      t=['Being a senior citizen, working abroad, or not practising does not by itself exempt a lawyer from IBP dues.'],
+      t=['Being a senior citizen, working abroad, or not practicing does not by itself exempt a lawyer from IBP dues.'],
       i=[R139A],
       d=[{'n': 'Santos v. Llamas', 'c': 'A.C. No. 4749, January 20, 2000', 'h': 'A lawyer who stopped paying IBP dues for years, claiming an exemption as a senior citizen, and who misrepresented his IBP compliance in pleadings, was suspended. Exemption from taxes for senior citizens does not cover IBP dues, which are a condition of practice.', 'r': 'IBP dues are compulsory.'},
-         {'n': 'Letter of Atty. Cecilio Y. Arevalo, Jr. Requesting Exemption from Payment of IBP Dues', 'c': 'B.M. No. 1370, May 9, 2005', 'h': 'A lawyer who worked abroad and in government and did not practise was denied an exemption: dues are a regulatory measure tied to membership in the Bar, not to actual practice.', 'r': 'Non-practice is no exemption.'}])
+         {'n': 'Letter of Atty. Cecilio Y. Arevalo, Jr. Requesting Exemption from Payment of IBP Dues', 'c': 'B.M. No. 1370, May 9, 2005', 'h': 'A lawyer who worked abroad and in government and did not practice was denied an exemption: dues are a regulatory measure tied to membership in the Bar, not to actual practice.', 'r': 'Non-practice is no exemption.'}])
     m('canon-iii-sec-29', 'A lawyer who leaves a firm remains bound to keep the confidences of that firm’s clients.',
       chk=['previous law office or law firm'])
     m('canon-iii-sec-30', 'Within a firm, a lawyer may share a client’s matter with partners, associates, paralegals, interns and staff who are or will be working on it, unless the client forbids it. The lawyer who received the confidences must take measures so that those colleagues do not disclose or use them without the client’s written informed consent.',
@@ -193,7 +193,7 @@ def add(n):
       chk=['consulted about a particular case'],
       t=['Even the fact of a consultation is protected — not only what was said.'],
       o='Rule 21.07')
-    m('canon-iii-sec-33', 'Foreign lawyers may not practise law in the Philippines, directly or indirectly.',
+    m('canon-iii-sec-33', 'Foreign lawyers may not practice law in the Philippines, directly or indirectly.',
       chk=['Foreign lawyers'],
       t=['Rooted in the Constitution: the practice of professions is limited to Filipino citizens save as provided by law (Art. XII, Sec. 14). Admission to the Bar requires citizenship (Rule 138, Sec. 2).'])
     m('canon-iii-sec-34', 'Lawyers should take part in improving the legal system: law reform, better administration of justice, and advocacy in areas such as the environment, indigenous peoples’ rights, human rights, access to justice and good governance.',
@@ -251,7 +251,7 @@ def add(n):
       chk=['extension', 'lapse'],
       t=['Under the 2019 amendments to the Rules of Civil Procedure, a defendant gets only one extension of up to thirty days to answer (Rule 11, Sec. 11).', 'Letting an extended period lapse is a classic neglect case.'],
       o='Rule 12.03')
-    m('canon-iv-sec-9', 'A lawyer who also practises another profession (e.g., accountancy, brokerage) must state in the contract what services he or she is engaged to perform, and the other profession must not compromise the lawyer’s competence, integrity, probity or independence.',
+    m('canon-iv-sec-9', 'A lawyer who also practices another profession (e.g., accountancy, brokerage) must state in the contract what services he or she is engaged to perform, and the other profession must not compromise the lawyer’s competence, integrity, probity or independence.',
       chk=['another profession or occupation'],
       w='The client must know when the lawyer is acting as lawyer — privilege and professional duties depend on it.',
       o='Rule 15.08')
@@ -279,9 +279,9 @@ def add(n):
       w='The Supreme Court controls who investigates lawyers — consistent with its exclusive constitutional power over the practice of law (Art. VIII, Sec. 5(5)).')
     m('canon-vi-sec-5', 'The IBP Board of Governors assigns a complaint by raffle to one Investigating Commissioner — or, in special circumstances, to a panel of three.',
       chk=['raffle', 'three (3)'])
-    m('canon-vi-sec-6', 'For a complaint against a government lawyer, the Investigating Commissioner decides within five calendar days from raffle whether the agency, the Ombudsman, or the Supreme Court has jurisdiction. The case proceeds if it touches the lawyer’s continuing duties under the CPRA, or if the allegations, if true, would make the lawyer unfit to practise; otherwise dismissal is recommended.',
+    m('canon-vi-sec-6', 'For a complaint against a government lawyer, the Investigating Commissioner decides within five calendar days from raffle whether the agency, the Ombudsman, or the Supreme Court has jurisdiction. The case proceeds if it touches the lawyer’s continuing duties under the CPRA, or if the allegations, if true, would make the lawyer unfit to practice; otherwise dismissal is recommended.',
       chk=['five (5) calendar days', 'unfit to practice'],
-      k=['Test: does the charge concern the lawyer qua lawyer (continuing CPRA duties / fitness to practise) or only the official qua official?'],
+      k=['Test: does the charge concern the lawyer qua lawyer (continuing CPRA duties / fitness to practice) or only the official qua official?'],
       t=['Read with Sec. 2: a complaint seeking to discipline a government lawyer as a member of the Bar is filed only with the Supreme Court.'])
     m('canon-vi-sec-7', 'An Investigating Commissioner must recuse for relationship within the fourth degree of consanguinity or affinity with a party or counsel, a professional legal relationship, pecuniary interest, or having acted as counsel for a party (this last one can be waived by the parties’ written consent on record). A motion to disqualify goes to the IBP Board, which resolves it within five calendar days; its ruling is final.',
       chk=['fourth degree', 'five (5) calendar days'],
@@ -299,7 +299,7 @@ def add(n):
       t=['Only the Supreme Court dismisses — the commissioner only recommends.'])
     m('canon-vi-sec-12', 'No disciplinary case may be started against a dead lawyer; one filed anyway is dismissed; and a lawyer’s death while the case is pending also causes its dismissal.',
       chk=['died', 'dismissal'],
-      w='Discipline protects the public and the courts from an unfit practitioner; a deceased lawyer no longer practises, so the case becomes pointless.')
+      w='Discipline protects the public and the courts from an unfit practitioner; a deceased lawyer no longer practices, so the case becomes pointless.')
     m('canon-vi-sec-13', 'Within fifteen calendar days from raffle, the commissioner issues summons, with the verified complaint and supporting documents, requiring a verified answer.',
       chk=['fifteen (15) calendar days'])
     m('canon-vi-sec-14', 'The verified answer, with judicial affidavits and supporting documents, is due within thirty calendar days from receipt of summons. One fifteen-day extension may be given, on motion and for good cause. Two copies go to the commissioner, with proof of service on the complainant.',

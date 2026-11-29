@@ -1,8 +1,8 @@
-"""Book Two Studio: the Revised Penal Code's crimes, studied in families of near neighbours.
+"""Book Two Studio: the Revised Penal Code's crimes, studied in families of near neighbors.
 
 Each family: the question it answers, a base crime, every variant as base + the element that sets it apart,
 a comparison table with the same rows for every crime, the sorting questions in order, traps, cases, and
-fact-pattern drills whose wrong answers are the near neighbours.
+fact-pattern drills whose wrong answers are the near neighbors.
 
 Elements and distinctions are written in our own words from the verbatim articles (shown in the app beside them).
 Penalties are stated as the Code now reads them (RA 7659, RA 10951, RA 11648) and with RA 9346, which bars death.
@@ -32,19 +32,19 @@ RP = 'Reclusion perpetua. The Code says “reclusion perpetua to death”, but R
 
 METHOD = {
     'title': 'How to study Book Two',
-    'lead': 'Book Two is not 300 separate crimes. It is a few dozen families of near neighbours that share most of their elements and differ in one. Learn the shared core once, then learn each neighbour by the one element that sets it apart. That is the element the examiner will test.',
+    'lead': 'Book Two is not 300 separate crimes. It is a few dozen families of near neighbors that share most of their elements and differ in one. Learn the shared core once, then learn each neighbor by the one element that sets it apart. That is the element the examiner will test.',
     'steps': [
         {'h': 'Learn Book One’s grammar first', 'p': 'Every Book Two crime is read through Book One: the stages of execution, conspiracy, the circumstances that justify, exempt, mitigate or aggravate, complex crimes, and the penalty scale. Spend your first week there.',
          'refs': [A('4'), A('6'), A('8'), A('11'), A('13'), A('14'), A('48')]},
         {'h': 'Study by family, not by article number', 'p': 'Each family below gathers the crimes a set of facts could plausibly be. Inside a family, learn the base crime first (homicide, theft, physical injuries, libel) so that everything else is a variation on it.'},
-        {'h': 'Learn each neighbour as base plus one element', 'p': 'Parricide is homicide plus a relationship. Murder is homicide plus a qualifying circumstance. Robbery is theft plus violence, intimidation or force. Write the one element that sets each crime apart; that line is your answer to most comparison questions.'},
+        {'h': 'Learn each neighbor as base plus one element', 'p': 'Parricide is homicide plus a relationship. Murder is homicide plus a qualifying circumstance. Robbery is theft plus violence, intimidation or force. Write the one element that sets each crime apart; that line is your answer to most comparison questions.'},
         {'h': 'Fill the comparison table from memory', 'p': 'Each family has one table with the same rows for every crime: who the victim is, what the offender intended, what makes it graver, and the penalty. Cover the table, recite a row across all crimes, then check. Rows, not paragraphs, are what you will need under time pressure.'},
-        {'h': 'Sort facts, with the near neighbours mixed in', 'p': 'Do the drills. Each set of facts offers the crimes it could be confused with. Name the crime and the decisive element before you look. Mixing close neighbours is harder than practising one crime at a time, and that difficulty is what makes the distinction stick.'},
+        {'h': 'Sort facts, with the near neighbors mixed in', 'p': 'Do the drills. Each set of facts offers the crimes it could be confused with. Name the crime and the decisive element before you look. Mixing close neighbors is harder than practicing one crime at a time, and that difficulty is what makes the distinction stick.'},
         {'h': 'Anchor each distinction to a case, then space it', 'p': 'For each family, tie at least one distinction to a decided case (your syllabus lists them) and to the verbatim article. Then let Review bring the articles back over the following weeks.'},
     ],
     'week': [
         ['Day 1', 'Read the family’s articles verbatim. Highlights on: penalties, conditions, numbers.'],
-        ['Day 2', 'Learn the elements of the base crime, then each neighbour as base plus one element.'],
+        ['Day 2', 'Learn the elements of the base crime, then each neighbor as base plus one element.'],
         ['Day 3', 'Fill the comparison table from memory, one row at a time.'],
         ['Day 4', 'Drill the family’s facts. For every miss, write the decisive element under My notes.'],
         ['Day 5', 'Read the family’s cases. Then do a mixed drill across every family studied so far.'],
@@ -209,7 +209,7 @@ F(id='injury', title='Injuring a person', short='Physical injuries and intent to
   ])
 
 # ============================================================================ C. Authority
-F(id='authority', title='Attacking authority', short='Direct assault and its neighbours',
+F(id='authority', title='Attacking authority', short='Direct assault and its neighbors',
   q='The victim holds public authority, or was helping someone who does. Was he on duty, did the accused know, and how much force was used?', module='Crim 2, Module 2',
   base='physinj',
   crimes=[
@@ -275,7 +275,7 @@ F(id='authority', title='Attacking authority', short='Direct assault and its nei
         w='The officers are agents of persons in authority, and Lito, a private person, came to their aid. Force on Lito is indirect assault (Art. 149).'),
    dict(f='Same as the first facts, but a bystander ran to help the punong barangay and Jose punched the bystander too.', o=['direct', 'indirect', 'physinj'], a='direct',
         w='Under Art. 152 as amended, a person who comes to the aid of a person in authority is deemed an agent. Punching him while he does so is direct assault, not indirect assault.'),
-   dict(f='A traffic enforcer lawfully ordered Kiko to stop and show his licence. Kiko ignored repeated orders and drove off, without touching or threatening anyone.', o=['resist', 'direct', 'disobey'], a='resist',
+   dict(f='A traffic enforcer lawfully ordered Kiko to stop and show his license. Kiko ignored repeated orders and drove off, without touching or threatening anyone.', o=['resist', 'direct', 'disobey'], a='resist',
         w='There was no attack or force, so it is not direct assault; ignoring repeated lawful orders to stop is serious disobedience to an agent under Art. 151.'),
    dict(f='While a police officer was reading a warrant of arrest to him, Rey shot the officer from behind, killing him.', o=['complexda', 'direct', 'physinj'], a='complexda',
         w='One act was both an assault on an agent performing duty and a killing qualified by treachery: the complex crime of direct assault with murder (Art. 48).'),
@@ -506,7 +506,7 @@ F(id='sexual', title='Sexual crimes', short='Rape, lasciviousness, seduction, ab
   ])
 
 # ============================================================================ G. Honor
-F(id='honor', title='Attacking honor', short='Libel, slander and their neighbours',
+F(id='honor', title='Attacking honor', short='Libel, slander and their neighbors',
   q='A reputation was attacked. By what means: writing, speech, an act, or an intrigue? And was it privileged?', module='Crim 2, Module 5',
   base='libel',
   crimes=[

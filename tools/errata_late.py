@@ -159,11 +159,11 @@ for n, what in ((5, 'raised to sixteen the age below which the offender is prose
 status('ra10175', 4, 'Paragraph (c)(1), child pornography, was repealed by RA 11930 (approved July 30, 2022), the Anti-OSAEC and Anti-CSAEM Act, which now punishes those acts; the rest of Section 4 stands.',
        'RA 11930, Repealing Clause, verbatim in LawCodex: “Republic Act No. 9775 and Section 4 (c) (1) of Republic Act No. 10175 … are hereby repealed.”')
 
-# --- Firearms: RA 11766 (2022) changed licence validity periods
+# --- Firearms: RA 11766 (2022) changed license validity periods
 amend('ra10591', 7, 'ra-11766', '1', r'Section 7 of Republic Act No\. 10591 is hereby amended to read as follows:',
       'RA 11766 (approved May 6, 2022) restated this section: a permit to carry is now valid for two years from approval of the application, and the threat assessment rules and exempt professions are spelled out.')
 amend('ra10591', 19, 'ra-11766', '2', r'Section 19 of Republic Act No\. 10591 is hereby amended to read as follows:',
-      'RA 11766 (approved May 6, 2022) made licences to possess and firearm registrations renewable every five or ten years, at the licensee’s option, reckoned from the licensee’s birthdate.')
+      'RA 11766 (approved May 6, 2022) made licenses to possess and firearm registrations renewable every five or ten years, at the licensee’s option, reckoned from the licensee’s birthdate.')
 
 # --- Muslim personal laws: RA 12018 (2024) new Shari'a districts and circuit courts
 for n in (138, 147, 150):

@@ -18,6 +18,10 @@ ROM = {'I': 'i', 'II': 'ii', 'III': 'iii', 'IV': 'iv', 'V': 'v', 'VI': 'vi'}
 NUMW = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12}
 
 
+# captions the page header cuts short
+NAME_FIX = {'G.R. No. 211772': 'Integrated Bar of the Philippines v. Purisima'}
+
+
 def title_case(s):
     s = s.replace('*', '')
     small = {'and', 'of', 'the', 'in', 're:', 'for', 'de', 'del', 'dela', 'la'}
@@ -120,6 +124,12 @@ def main():
         if not name.strip(' v.'):
             name = title_case(re.sub(r'\s+', ' ', pl)[:110]) or docket
         disp = disposition(t)
+        # a separate opinion published as its own page is not a second case: keep only pages whose title is a docket number
+        if not re.match(r'^(?:G\.R\.|A\.C\.|A\.M\.|B\.M\.|UDK|JIB|OCA)', docket):
+            continue
+        name = re.sub(r'\bv\. v\. ', 'v. ', name)
+        name = re.sub(r',\s*(?:Petitioners?|Complainants?|Plaintiff-Appellee),?\s*$', '', name).strip()
+        name = NAME_FIX.get(docket, name)
         rows.append({'n': name, 'g': docket, 'd': date, 'ct': ' · '.join(x for x in ['Supreme Court ' + div.title() if div else 'Supreme Court', pon] if x),
                      'disp': disp, 'cits': cits, 'u': url})
     by = {}
@@ -127,7 +137,7 @@ def main():
         labels = [l for _, l in r['cits']]
         for pid, lab in r['cits']:
             others = [l for l in labels if l != lab]
-            h = ('Outcome: ' + r['disp'] + '.') if r['disp'] else 'Outcome: see the dispositive portion of the decision.'
+            h = ('Outcome: ' + r['disp'] + '.') if r['disp'] else 'The page did not yield a one-line outcome. Open the decision and read its dispositive portion before relying on it.'
             rel = f'Applies {lab} of the CPRA' + (f', with {", ".join(others[:4])}' + (' and others' if len(others) > 4 else '') if others else '') + '.'
             by.setdefault('cpra|' + pid, []).append({'n': r['n'], 'g': r['g'], 'd': r['d'], 'ct': r['ct'], 'h': h, 'rel': rel, 'st': 'decision',
                                                      'src': [{'t': 'Full text (LawPhil)', 'u': r['u']}] if r['u'] else [], 'tags': ['CPRA', 'ethics']})

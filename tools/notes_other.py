@@ -211,7 +211,7 @@ FAMILY = {
 "article-45": {
  "x": "A marriage may be annulled for causes existing at the time of the wedding: lack of parental consent (party 18–21); insanity; fraud; force, intimidation or undue influence; physical incapacity to consummate that is incurable; or a serious and incurable sexually transmissible disease.",
  "k": ["Six grounds, each with its own rules on who may sue and when (Art. 47).", "Some grounds may be cured by free cohabitation after the defect ceases.", "A voidable marriage is valid until annulled."],
- "w": "These defects affect consent or the capacity to fulfil marriage, but less fundamentally than void grounds.",
+ "w": "These defects affect consent or the capacity to fulfill marriage, but less fundamentally than void grounds.",
  "t": ["Fraud is limited to the circumstances in Art. 46. No other misrepresentation as to character, health, rank, fortune or chastity is fraud.", "Prescriptive periods differ per ground (Art. 47)."],
  "q": ["List the grounds for annulment and who may file for each."]},
 "article-147": {

@@ -205,7 +205,7 @@ LESSONS = {
    {'h': 'The immigration side', 'p': ['The work visa is a separate document from the Bureau of Immigration under {ca613:section-9} (paragraph (g), pre-arranged employment). Working on a tourist visa without the proper permit is a ground for deportation under {ca613:section-37}.'], 'l': []}],
   'try': ['A Japanese engineer is offered a job in Cebu in December 2026. List, in order, every step and every office involved, and say what happens if she starts work on her tourist visa.']},
  'read-provision': {'title': 'Read a provision the way a lawyer does', 'mins': 6,
-  'lead': 'A provision is a small machine. Someone must, may or must not do something, when certain facts exist, unless an exception applies, and then a consequence follows. Find those parts before you memorise a word.',
+  'lead': 'A provision is a small machine. Someone must, may or must not do something, when certain facts exist, unless an exception applies, and then a consequence follows. Find those parts before you memorize a word.',
   'sections': [
    {'h': 'Four questions to ask every time', 'l': [
      'Who is covered? Name the person or thing the provision speaks to.',
@@ -319,7 +319,7 @@ LESSONS = {
      'Administrative rules, valid only when not contrary to the laws or the Constitution.',
      'Decisions of the Supreme Court, which tell you what all of the above mean: {civil:article-8}.']},
    {'h': 'A routine that works', 'l': [
-     'Read the provision in full, with its neighbours.',
+     'Read the provision in full, with its neighbors.',
      'Check whether it has been amended. In this app, amended text appears under the article with the amending law named.',
      'Find the leading case and the most recent case.',
      'Confirm the ruling still stands: look for a later en banc decision or a later statute.',
@@ -372,7 +372,7 @@ LESSONS = {
    {'h': 'Four relationships', 'l': [
      'To society: obey the law, do not counsel its evasion, make legal services available.',
      'To the profession: uphold its integrity and deal fairly with other lawyers.',
-     'To the courts: candour, respect, and no delay of justice.',
+     'To the courts: candor, respect, and no delay of justice.',
      'To the client: competence, diligence, loyalty and confidence.']},
    {'h': 'When duties collide', 'p': ['The lawyer is an officer of the court before being the client’s advocate. A client’s cause is pursued with full effort, but only by means the law and the truth allow. Most hard cases in your syllabus are a conflict between two of the four relationships; identify which two.']},
    {'h': 'A question worth keeping open', 'p': ['May a lawyer do for a client what would be wrong to do for oneself? The adversary system answers yes, within limits: you may press a lawful claim you personally dislike, and you may hold the other side to its proof. It does not license deceiving the court, suppressing evidence, or using procedure to harass.']},
@@ -425,22 +425,22 @@ PARTS = {
  'eth':   (8, 'steps', 'Seven steps', 'Seven marble steps lead up to the Court. Every lawyer climbs them, and the house stands on them.'),
 }
 PICS = {
- 'pol': ['The gold emblem of the scales at the centre of the pediment.', 'Three carved figures in the pediment: Congress, the President, the Court.', 'A ballot slipped into a crack in the stone.',
+ 'pol': ['The gold emblem of the scales at the center of the pediment.', 'Three carved figures in the pediment: Congress, the President, the Court.', 'A ballot slipped into a crack in the stone.',
          'The flag on the roof.', 'A watchman standing on the cornice.', 'Rice terraces carved along the slopes of the pediment.', 'A lightning rod and a fire bell on the roof.'],
  'craft': ['Each carved letter, read one word at a time.', 'A chisel correcting a doubtful letter.', 'A row of case numbers carved under the words.',
            'An open book carved at the end of the band.', 'Court seals pressed along the cornice.'],
  'lab': ['A hard hat resting on the capital.', 'A pay envelope tucked into the fluting.', 'An apron and a passport hanging from a nail.', 'A rulebook chained to the column, its pages flagged with department order numbers.', 'A visa stamp and a work permit pinned side by side on the column, a stamp reading “Central Office” across both.', 'A safety net wrapped round the base.'],
  'civ': ['A thick red Civil Code resting on the capital.', 'A family portrait hung on the shaft.', 'A land title rolled inside the fluting.', 'House keys hanging on a hook.', 'A phone glowing on the column, signing a contract.'],
- 'com': ['A company seal pressed into the capital.', 'A cheque, a policy and a share certificate pinned to the shaft.', 'A tax stamp the size of a door, pasted on the column.',
+ 'com': ['A company seal pressed into the capital.', 'A check, a policy and a share certificate pinned to the shaft.', 'A tax stamp the size of a door, pasted on the column.',
          'A vault door set into the base.', 'A lightbulb glowing at the top.'],
  'crim': ['Handcuffs hanging from the capital.', 'A clock carved into the shaft, counting the sentence.', 'A raised palm painted on the column: stop.', 'A small handprint at a child’s height.',
-          'A sachet and a pistol locked in an iron cage at the base.', 'A bribe envelope slipped into the fluting.', 'A rope coiled tight round the column.', 'A forged cheque nailed to the shaft.',
+          'A sachet and a pistol locked in an iron cage at the base.', 'A bribe envelope slipped into the fluting.', 'A rope coiled tight round the column.', 'A forged check nailed to the shaft.',
           'A security camera bolted near the top.'],
- 'intl': ['The two side doors: incorporation on the left, transformation on the right.', 'A dove carved over the centre door.', 'A passport stamp on a brass handle.', 'Treaties posted on the doors.'],
+ 'intl': ['The two side doors: incorporation on the left, transformation on the right.', 'A dove carved over the center door.', 'A passport stamp on a brass handle.', 'Treaties posted on the doors.'],
  'eth': ['The bottom step, where the oath is taken.', 'A lawyer’s pin set into the third step.', 'A gavel resting on the fifth step.', 'A badge of public office on the top step.'],
 }
 # places for an ordered list (a walk), from the roof down, left to right
-LOCI = ['Flag', 'Pediment', 'Inscription', 'Left wing', 'First column', 'Left door', 'Second column', 'Centre door', 'Third column', 'Right door', 'Fourth column', 'Right wing', 'Statues', 'Seven steps']
+LOCI = ['Flag', 'Pediment', 'Inscription', 'Left wing', 'First column', 'Left door', 'Second column', 'Center door', 'Third column', 'Right door', 'Fourth column', 'Right wing', 'Statues', 'Seven steps']
 
 LINK = re.compile(r'\{([a-z0-9]+):([a-z0-9-]+)\}')
 

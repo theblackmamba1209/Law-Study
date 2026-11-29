@@ -14,7 +14,7 @@ ULAS = {'t': 'Rules on the Unified Legal Aid Service (ULAS), A.M. No. 22-11-01-S
         's': 'Requires every lawyer to render free legal aid each compliance period (or pay in lieu where allowed), and organizes legal aid through the IBP and accredited providers. It replaced the 2009 Rule on Mandatory Legal Aid Service (B.M. No. 2012).',
         'u': 'https://sc.judiciary.gov.ph/'}
 MCLE = {'t': 'Mandatory Continuing Legal Education, B.M. No. 850, as amended',
-        's': 'Every practising lawyer must complete the required MCLE units each compliance period; non-compliance makes the lawyer a delinquent member and pleadings must state the MCLE compliance number.',
+        's': 'Every practicing lawyer must complete the required MCLE units each compliance period; non-compliance makes the lawyer a delinquent member and pleadings must state the MCLE compliance number.',
         'u': 'https://sc.judiciary.gov.ph/'}
 CLEP = {'t': 'Revised Law Student Practice Rule (Rule 138-A) and the Clinical Legal Education Program, A.M. No. 19-03-24-SC',
         's': 'Lets certified law students appear and give limited legal services under a supervising lawyer through a law school’s clinic; the clinic director and supervising lawyer answer for the students’ work.',
@@ -66,7 +66,7 @@ n('canon-ii-sec-1', 'A lawyer must not engage in conduct that is unlawful, disho
   k=['Unlawful: contrary to law (a conviction is not required).', 'Dishonest: lying, cheating, or stealing.', 'Immoral: conduct so corrupt or shameless that it offends the community; disbarment needs gross immorality.', 'Deceitful: misleading another to his or her damage.'],
   t=['Acquittal in a criminal case does not bar discipline: the proof needed is only substantial evidence (Canon VI, Sec. 32).', 'Failure to pay a just debt and issuing bouncing checks have been punished under this rule.'],
   o='Rule 1.01 (no unlawful, dishonest, immoral or deceitful conduct)')
-n('canon-ii-sec-2', 'A lawyer must respect the law, the courts and agencies, their officials and staff, and the people who appear before them, and must not act in a way that reflects badly on fitness to practise or behave scandalously, in public or in private.',
+n('canon-ii-sec-2', 'A lawyer must respect the law, the courts and agencies, their officials and staff, and the people who appear before them, and must not act in a way that reflects badly on fitness to practice or behave scandalously, in public or in private.',
   o='Canon 11 (respect for courts) and Rule 7.03 (conduct that adversely reflects on fitness)')
 n('canon-ii-sec-3', 'A lawyer must not create or promote an unsafe or hostile environment, in or out of work, and must not commit physical, sexual, psychological or economic abuse or violence, including sexual harassment.', t=['New in the CPRA: abuse and harassment are named expressly, including online.'], o='—')
 n('canon-ii-sec-4', 'Use dignified, gender-fair, child- and culturally-sensitive language in pleadings, in court and online. Abusive, intemperate or offensive language is forbidden.',
@@ -86,7 +86,7 @@ n('canon-ii-sec-19', 'Sub judice rule: while a case is pending, a lawyer must no
 n('canon-ii-sec-29', 'A lawyer who left government may not accept engagement in any matter in which he or she intervened while in government service.',
   t=['The bar is tied to the specific “matter” handled in government, not to every case against the former agency.', 'Read with Sec. 7(b) of RA 6713 (one-year bar on private practice connected with one’s former office).'],
   o='Rule 6.03', d=[{'n': 'PCGG v. Sandiganbayan', 'c': 'G.R. Nos. 151809-12, April 12, 2005', 'h': 'A former Solicitor General who, while in office, advised on the liquidation of a bank was not barred from later representing parties in sequestration cases: the “matter” he handled was the liquidation, not the sequestration, and the rule is not applied to bar lawyers indefinitely.', 'r': 'Defines “matter” and “intervention” under the revolving-door rule.'}],
-  i=[{'t': 'RA 6713, Sec. 7(b)', 's': 'Public officials may not practise their profession in connection with their former office for one year after leaving it.', 'u': '#/code/ra6713'}])
+  i=[{'t': 'RA 6713, Sec. 7(b)', 's': 'Public officials may not practice their profession in connection with their former office for one year after leaving it.', 'u': '#/code/ra6713'}])
 n('canon-ii-sec-34', 'Lawyers may use paralegals for non-diagnostic, non-advisory legal work, but must direct and supervise them, and the duty of confidentiality extends to the paralegal.', o='Canon 9, Rules 9.01–9.02 (in part)')
 n('canon-ii-sec-35', 'Some tasks belong to lawyers alone. A lawyer may not let a non-lawyer, including a paralegal, accept cases for the lawyer, give legal advice or opinions, act without the lawyer’s supervision, hold himself or herself out as a lawyer, appear in court or formal proceedings for a client (unless the law or rules allow), negotiate with third parties without supervision, sign correspondence containing a legal opinion, or do anything only lawyers may do.',
   t=['Law student practitioners under Rule 138-A are outside this prohibition.'], o='Rule 9.01', i=[CLEP])
@@ -133,7 +133,7 @@ n('canon-iii-sec-35', 'Limited Legal Services: short-term, discrete legal help (
 n('canon-iii-sec-41', 'Fees must be fair and reasonable, judged by the factors the section lists: time spent and extent of service; novelty and difficulty of the issues; skill and expertise required; probability of losing other engagements; customary charges and the IBP chapter’s schedule of fees; the value of the client’s interest or the benefit to the client; contingency or certainty of compensation; and the character of the engagement, among others.',
   k=['Without a written agreement, fees are fixed on quantum meruit (as much as the lawyer deserves).', 'A contingent fee is allowed if reasonable and not unconscionable.'],
   t=['Courts may reduce an unconscionable fee even if the client agreed to it.'], o='Canon 20, Rule 20.01')
-n('canon-iii-sec-43', 'A lawyer may not share, split or divide a fee for legal services — directly or indirectly — with anyone not licensed or authorized to practise law.', o='Rule 9.02')
+n('canon-iii-sec-43', 'A lawyer may not share, split or divide a fee for legal services — directly or indirectly — with anyone not licensed or authorized to practice law.', o='Rule 9.02')
 n('canon-iii-sec-47', 'Attorney’s liens: a retaining lien over the client’s funds, documents and papers in the lawyer’s lawful possession, and a charging lien over money judgments the lawyer secured, to answer for unpaid fees.', o='Rule 138, Sec. 37 (repealed); Rule 16.03')
 n('canon-iii-sec-49', 'A lawyer must account for all money and property received from or for the client, and must deliver them when due or on demand.', o='Rules 16.01 and 16.03')
 n('canon-iii-sec-50', 'Keep the client’s funds separate from the lawyer’s own; no commingling.', o='Rule 16.02')
@@ -178,11 +178,11 @@ n('canon-vi-sec-38', 'Mitigating circumstances (first offense, good faith, resti
 n('canon-vi-sec-39', 'With only aggravating circumstances, the Court may double the maximum suspension or fine, or disbar. With only mitigating circumstances, it may go down to half the minimum. When both exist, they may offset.')
 n('canon-vi-sec-40', 'Separate acts, separate penalties; if they add up to more than five years’ suspension or P1,000,000 in fines, the Court may disbar instead. One act that is several offenses gets only the penalty for the most serious.')
 n('canon-vi-sec-43', 'The Court’s decision imposing discipline is immediately executory.', t=['A motion for reconsideration does not stay the suspension.'])
-n('canon-vi-sec-45', 'After a suspension ends, the lawyer files a sworn statement that he or she did not practise during the suspension; it is proof of compliance and lets the lawyer resume practice. A false statement is a ground for disbarment.')
+n('canon-vi-sec-45', 'After a suspension ends, the lawyer files a sworn statement that he or she did not practice during the suspension; it is proof of compliance and lets the lawyer resume practice. A false statement is a ground for disbarment.')
 n('canon-vi-sec-47', 'A disbarred lawyer may seek reinstatement through a verified petition for judicial clemency, but only after five years from receipt of the disbarment decision.', t=['The five-year wait is new and strict.'])
 n('canon-vi-sec-48', 'The petition for clemency must show: filing after five years; full compliance with prior orders; recognition of the wrong and genuine reform; reconciliation or a good-faith attempt (or a public apology where there is no private offended party); and present good moral character and fitness. It may add that the lawyer still has productive years or shows promise.',
   t=['These conditions codify the clemency guidelines first laid down in Re: Letter of Judge Augustus C. Diaz, A.M. No. 07-7-17-SC (2007).'])
-n('canon-vi-sec-52', 'A disbarred or suspended lawyer may not practise in any form: no legal advice, no appearance before courts or agencies, no representation at depositions, no negotiating for clients, no handling of client funds, no teaching law subjects, and no notarial work. A suspended lawyer must stop at once; clients may hire new counsel.',
+n('canon-vi-sec-52', 'A disbarred or suspended lawyer may not practice in any form: no legal advice, no appearance before courts or agencies, no representation at depositions, no negotiating for clients, no handling of client funds, no teaching law subjects, and no notarial work. A suspended lawyer must stop at once; clients may hire new counsel.',
   t=['Teaching law subjects and notarial work are expressly covered — both are common exam traps.'])
 
 # ---------------------------------------------------------------- the remaining sections (notes_cpra_rest.py)

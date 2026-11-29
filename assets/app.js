@@ -608,11 +608,11 @@ async function home() {
   <section class="next"><span class="eyebrow">Your next step</span><h1>${head}</h1><p class="muted" style="margin:0">${sub}</p>
     <div class="row">${btn}${second}</div>
     ${todo ? `<a class="pathnext f-${pf.id}" href="${todo[0]}"><span class="eyebrow">Next in your path · ${esc(pf.name)}</span><span class="pnl">${esc(todo[1])} →</span></a>` : ''}
-    <div class="meters">${ms.n ? `<span title="Average chance you would recall a provision you are keeping, if asked right now"><b>${Math.round(ms.avg * 100)}%</b> recall</span>` : ''}<span><b>${due}</b> due</span><span><b>${nt}</b> of ${S.settings.newPerDay} new today</span><span><b>${st}</b> day streak</span><a href="#/progress">Memory</a></div></section>
+    <div class="meters">${ms.n ? `<span title="Average chance you would recall a provision you are keeping, if asked right now"><b>${Math.round(ms.avg * 100)}%</b> recall</span>` : ''}<span><b>${due}</b> due</span><span><b>${nt}</b> of ${S.settings.newPerDay} new today</span><span><b>${st}</b> day streak</span><a href="#/progress">Memory</a></div>${weekStrip()}</section>
   <div class="sect"><h2>The House of Law</h2><span class="spacer"></span><button class="btn sm ghost" id="foc">This semester</button><button class="btn sm ghost" id="pic">Use a place you know</button></div>
   <p class="small muted" style="margin:-4px 0 12px;max-width:65ch">Eight fields, eight places in one building drawn after the Supreme Court on Padre Faura, read from the roof down to the seven steps. A fixed place is a fixed cue: when you forget, walk through the building again.</p>
   <div class="plate bodymap"><div class="pfig">${figure()}</div>${partsList()}<p class="cap">Read from the roof down to the steps. Faded fields are outside this semester.</p></div>
-  <div class="more"><a href="#/map">The whole map</a><a href="#/sprint">Sprint</a><a href="#/syllabus">Syllabus cases</a><a href="#/syllabus/recent">Recent rulings</a><a href="#/shifts">How the doctrine changed</a><a href="#/enforce">Enforcing judgments</a><a href="#/drill">Drill</a><a href="#/search">Find a case</a><a href="#/about">How this works</a></div>`;
+  <div class="more"><a href="#/map">The whole map</a><a href="#/sprint">Sprint</a><a href="#/syllabus">Syllabus cases</a><a href="#/syllabus/recent">Recent rulings</a><a href="#/shifts">How the doctrine changed</a><a href="#/enforce">Enforcing judgments</a><a href="#/drill">Drill</a><a href="#/search">Find a case</a><a href="#/about">How this works</a><a href="#/welcome">Welcome page</a></div>`;
   $('#foc').onclick = async () => { if (await chooseFocus()) home(); };
   $('#pic').onclick = () => figurePicture(home);
 }
@@ -703,7 +703,7 @@ function firstWords(p) { const t = plain(inForce(p).ps.find(x => typeof x === 's
 
 async function codeView(cid, q) {
   setNav('library');
-  const d = await loadCode(cid); const m = meta(cid);
+  const d = await loadCode(cid); const m = meta(cid); await loadOv();
   const k = counts(cid);
   // repealed or superseded provisions are not offered as new material
   const next = d.provisions.find(p => !p.st && !S.cards[ck(cid, p.i)]);
@@ -711,6 +711,7 @@ async function codeView(cid, q) {
   const openDiv = q.get('div') != null ? +q.get('div') : null;
   main.innerHTML = `${crumbs(d, null, cid)}
   <div class="codehead"><h1>${esc(d.title)}</h1><div class="muted">${esc(d.citation)}</div></div>
+  ${overviewCard(cid, true)}
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 320px;align-items:start" id="cv">
     <div class="card">${tocHTML(d, cid, openDiv)}</div>
     <aside class="grid">
@@ -802,7 +803,7 @@ function verifyChips(cid, p) {
 
 async function provView(cid, pid, q) {
   setNav('library');
-  const d = await loadCode(cid); await loadExtras(cid); await Promise.all([loadSylIndex(), loadRecent(), loadShifts(), loadEnforce(), loadGov(), cid === 'rpc' ? loadB2().catch(() => null) : null]);
+  const d = await loadCode(cid); await loadExtras(cid); await Promise.all([loadSylIndex(), loadRecent(), loadShifts(), loadEnforce(), loadGov(), loadOv(), cid === 'rpc' ? loadB2().catch(() => null) : null]);
   const p = d.byId[pid];
   if (!p) { main.innerHTML = `<div class="empty">That provision is not in this code. <a href="#/code/${cid}">Back to ${esc(d.short)}</a></div>`; return; }
   const key = ck(cid, pid);
@@ -888,7 +889,7 @@ function b2Card(cid, pid) {
   const seen = new Set();
   return B2.byArt[pid].filter(x => { const k = x.f + x.c; if (seen.has(k)) return false; seen.add(k); return true; }).map(({ f, c }) => {
     const fam = B2.families.find(x => x.id === f); const cr = fam.crimes.find(x => x.id === c);
-    return `<div class="f-crim b2el"><div class="row" style="margin:0 0 6px"><span class="eyebrow" style="color:var(--f)">Book Two Studio · ${esc(fam.title)}</span></div>${crimeHTML(cr, fam, `<div class="row" style="margin-top:12px"><a class="btn sm" href="#/b2/${f}?tab=compare">Compare with its neighbours</a><a class="btn sm ghost" href="#/b2/${f}?tab=practice">Practise sorting facts</a></div>`)}</div>`;
+    return `<div class="f-crim b2el"><div class="row" style="margin:0 0 6px"><span class="eyebrow" style="color:var(--f)">Book Two Studio · ${esc(fam.title)}</span></div>${crimeHTML(cr, fam, `<div class="row" style="margin-top:12px"><a class="btn sm" href="#/b2/${f}?tab=compare">Compare with its neighbors</a><a class="btn sm ghost" href="#/b2/${f}?tab=practice">Practice sorting facts</a></div>`)}</div>`;
   }).join('');
 }
 const ANATK = { 'Definition': 'k-def', 'Penalty': 'k-pen', 'Prohibition': 'k-pro', 'Exception': 'k-exc', 'Proviso': 'k-exc', 'Condition': 'k-cond', 'Duty / rule': 'k-op', 'Power / right': 'k-pow', 'Element / item': 'k-el', 'Statement': 'k-st' };
@@ -907,7 +908,7 @@ const JUDGE = [
   { ks: ['Element / item'], q: 'What does it list?', c: 'A list excludes what it does not name (expressio unius est exclusio alterius). Read the lead-in to know whether every item must be present or any one is enough.', all: 'Here the items must all be present: if one is missing, the provision does not apply.', any: 'Here any one item is enough.' },
   { ks: ['Condition'], q: 'When does it apply?', c: 'A condition is part of the rule: if it is not met, the rule does not operate.' },
   { ks: ['Exception', 'Proviso'], q: 'What is qualified or carved out?', c: 'Exceptions and provisos are read strictly. Whatever they do not clearly cover stays under the general rule, and the one who claims an exception must prove it.' },
-  { ks: ['Penalty'], q: 'What follows?', c: '', pc: 'Penal laws are read strictly against the State and liberally in favour of the accused.' },
+  { ks: ['Penalty'], q: 'What follows?', c: '', pc: 'Penal laws are read strictly against the State and liberally in favor of the accused.' },
 ];
 function judgeHTML(items, fld, mode) {
   const crim = fld && fld.id === 'crim';
@@ -978,6 +979,20 @@ function guideHTML(d, p, cid, n, loc) {
       ${n.q ? `<details class="selftest"><summary><b>Self-test</b> <span class="small muted">answer before opening</span></summary><ol class="els q">${n.q.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
       <p class="tiny muted" style="margin:10px 0 0">Explanations are study aids, not the law. The verbatim text above controls.</p></div>`;
   }
+  if (!(n && (n.x || n.k)) && OV) {
+    const cl = OV.clauses[(OV.by[cid] || {})[p.i]];
+    if (cl) h += `<div class="card flat plain" style="margin-bottom:12px"><div class="row"><h3 style="margin:0">In plain language</h3><span class="spacer"></span><span class="chip ok">Written for this kind of clause: ${esc(cl.label.toLowerCase())}</span></div>
+      <div class="explain" style="margin-top:8px"><p>${esc(cl.x)}</p></div>
+      ${cl.k ? `<span class="dl">Key points</span><ol class="els">${cl.k.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${cl.w ? `<span class="dl">Why it exists</span><p class="why">${esc(cl.w)}</p>` : ''}
+      ${cl.t ? `<span class="dl warnh">Exam traps</span><ul class="traps">${cl.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${cl.q ? `<details class="selftest"><summary><b>Self-test</b> <span class="small muted">answer before opening</span></summary><ol class="els q">${cl.q.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
+      <p class="tiny muted" style="margin:10px 0 0">This explains what a clause of this kind does in any statute. Read the words of this one for its dates, names and exceptions.</p></div>`;
+    else if (OV.codes[cid]) { const dv = p.d != null && d.divisions[p.d];
+      h += `<div class="card flat plain" style="margin-bottom:12px"><div class="row"><h3 style="margin:0">Where this provision sits</h3><span class="spacer"></span><span class="chip">No note written for this provision yet</span></div>
+      <p class="small" style="margin:8px 0 10px">${esc(p.l)}${p.c ? ', “' + esc(p.c) + '”,' : ''} is part of ${dv ? '<b>' + esc(dv.t) + '</b> in ' : ''}the ${esc(d.short)}. Read it against what the whole law is for, then take it apart below.</p>
+      ${overviewCard(cid, false)}</div>`; }
+  }
   h += evolution(d, p, cid, n);
   if (n && n.i && n.i.length) h += `<div class="card flat issu" style="margin-bottom:12px"><div class="row"><h3 style="margin:0">Implementing rules and issuances</h3><span class="spacer"></span><span class="chip">${n.i.length}</span></div>
     <p class="small muted" style="margin:4px 0 10px">The rules, orders and circulars that carry this provision out. Summaries are in our own words; the issuance controls.</p>
@@ -1000,6 +1015,17 @@ function guideHTML(d, p, cid, n, loc) {
     </ol></div>`;
   return h + '</div>';
 }
+// One case, one story: wherever a case is listed, say so if the Court later changed, refined or adopted its rule.
+const caseDocket = c => { const m = /(?:G\.?\s?R\.?|A\.?\s?[MC]\.?)[^0-9]{0,14}(\d{4,6})/.exec(c || ''); return m ? m[1] : ''; };
+const caseNorm = n => (n || '').toLowerCase().replace(/\bvs?\.?(?=\s)/g, 'v').replace(/[^a-z0-9]+/g, ' ').trim();
+function shiftMark(n, c) {
+  if (!SHF || !SHF.byCase) return '';
+  const g = caseDocket(c); const y = (/(1[89]\d\d|20\d\d)(?!.*(?:1[89]\d\d|20\d\d))/.exec(c || '') || [])[1];
+  const r = (g && SHF.byCase['g' + g]) || (y && SHF.byCase['n' + caseNorm(n) + '|' + y]);
+  if (!r) return '';
+  const lab = r.role === 'old' ? ['warn', 'rule later changed'] : r.role === 'refine' ? ['', 'rule later refined'] : ['ok', 'the current rule'];
+  return ` <a class="chip ${lab[0]} shmark" href="#/shifts/${r.id}" title="${esc(r.title)}">${lab[1]} →</a>`;
+}
 function recentHTML(rec, withProv) {
   return rec.map(r => `<div class="case recent"><div class="row" style="gap:6px"><div class="cn" style="flex:1;min-width:200px">${esc(r.n)}</div>${r.st === 'decision' ? '<span class="chip ok" title="Docket and date checked against the decision or an official/library listing">verified: decision</span>' : '<span class="chip warn" title="From a Supreme Court release or a news report of the ruling — read the full text before citing">verified: SC release / news</span>'}</div>
     <div class="cc">${esc([r.g, r.d, r.ct].filter(Boolean).join(' · '))}</div>
@@ -1010,25 +1036,25 @@ function sylHTML(syl) {
   const by = {};
   syl.forEach(c => (by[c.k] = by[c.k] || []).push(c));
   return Object.entries(by).map(([k, arr]) => `<div class="card flat" style="margin-bottom:10px"><div class="row"><b>${esc(COURSE[k] || k)}</b><span class="spacer"></span><a class="tiny" href="#/syllabus/${k}">open the syllabus</a></div>
-    <ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''}${c.note ? ` <span class="small muted">— ${esc(c.note)}</span>` : ''}${c.topic ? `<div class="tiny muted">${esc(c.topic)}${c.d ? ' · filed by the outline section' : ''}</div>` : ''}</li>`).join('')}</ul></div>`).join('');
+    <ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''}${shiftMark(c.n, c.c)}${c.note ? ` <span class="small muted">— ${esc(c.note)}</span>` : ''}${c.topic ? `<div class="tiny muted">${esc(c.topic)}${c.d ? ' · filed by the outline section' : ''}</div>` : ''}</li>`).join('')}</ul></div>`).join('');
 }
 function casesHTML(cid, pid, n, cases, syl = [], rec = [], shf = [], enf = [], gov = []) {
   let h = '<div class="panel">';
   if (gov.length) h += `<h3>Which law governs?</h3><p class="small muted">This provision decides which law applies to a set of facts, or is one of the laws you must date before you use it. Read it with:</p><div class="grid g2">${gov.map(govCard).join('')}</div>`;
   if (shf.length) h += `<h3>How the doctrine changed</h3><p class="small muted">The Supreme Court changed its own rule on this provision. The analysis gives the cases in order, the reasons and the dissents. Its question has joined your reviews.</p>` + shf.map(shiftCard).join('');
   if (enf.length) h += `<h3 style="margin-top:14px">Enforcing it</h3><p class="small muted">Moves from the playbook on executing judgments that rest on this provision.</p><div class="grid g2">${enf.map(m => moveCard(m, stageName(m.stage))).join('')}</div>`;
-  if (rec.length) h += `<h3>Recent rulings (2023–2026)</h3><p class="small muted">Added after a check of recent Supreme Court decisions (last checked ${esc(REC.checked || '')}). Holdings are summarised in our own words.</p>` + recentHTML(rec);
+  if (rec.length) h += `<h3>Recent rulings (2023–2026)</h3><p class="small muted">Added after a check of recent Supreme Court decisions (last checked ${esc(REC.checked || '')}). Holdings are summarized in our own words.</p>` + recentHTML(rec);
   if (syl.length) h += `<h3 style="margin-top:14px">In your syllabus</h3><p class="small muted">Cases your professors assigned under this provision.</p>` + sylHTML(syl);
   const dg = (n && n.d) || [];
   if (dg.length) {
-    h += `<h3 style="margin-top:14px">Case digests</h3>` + dg.map(c => `<div class="case"><div class="cn">${esc(c.n)}</div><div class="cc">${esc(c.c || '')}</div><div class="dg">${c.f ? `<div class="d-f"><b>Facts</b>${esc(c.f)}</div>` : ''}${c.i ? `<div class="d-i"><b>Issue</b>${esc(c.i)}</div>` : ''}${c.h ? `<div class="d-r"><b>Ruling & doctrine</b>${esc(c.h)}</div>` : ''}${c.r ? `<div class="d-w"><b>Why it matters here</b>${esc(c.r)}</div>` : ''}</div></div>`).join('');
+    h += `<h3 style="margin-top:14px">Case digests</h3>` + dg.map(c => `<div class="case"><div class="cn">${esc(c.n)}</div><div class="cc">${esc(c.c || '')}${shiftMark(c.n, c.c)}</div><div class="dg">${c.f ? `<div class="d-f"><b>Facts</b>${esc(c.f)}</div>` : ''}${c.i ? `<div class="d-i"><b>Issue</b>${esc(c.i)}</div>` : ''}${c.h ? `<div class="d-r"><b>Ruling & doctrine</b>${esc(c.h)}</div>` : ''}${c.r ? `<div class="d-w"><b>Why it matters here</b>${esc(c.r)}</div>` : ''}</div></div>`).join('');
   }
   if (cases.length) {
     const byBook = {};
     cases.forEach(c => (byBook[c.b] = byBook[c.b] || []).push(c));
-    h += `<h3 style="margin-top:14px">Cases your textbooks discuss under this provision</h3><p class="small muted">Turn to the page in your own copy for the author’s full discussion. Citations are as printed in the book.</p>`;
+    h += `<h3 style="margin-top:14px">Cases your textbooks discuss under this provision</h3><p class="small muted">Turn to the page in your own copy for the author’s full discussion. Citations are as printed in the book; a volume, year or name the index misprinted is corrected, and each correction is listed under How this works.</p>`;
     for (const [b, arr] of Object.entries(byBook)) {
-      h += `<div class="card flat" style="margin-bottom:10px"><div class="row"><b>${esc(b)}</b><span class="spacer"></span><span class="tiny muted">${arr.length} citation${arr.length === 1 ? '' : 's'}</span></div><ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''} <span class="chip">p. ${esc(c.pg)}</span></li>`).join('')}</ul></div>`;
+      h += `<div class="card flat" style="margin-bottom:10px"><div class="row"><b>${esc(b)}</b><span class="spacer"></span><span class="tiny muted">${arr.length} citation${arr.length === 1 ? '' : 's'}</span></div><ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''} <span class="chip">p. ${esc(c.pg)}</span>${shiftMark(c.n, c.c)}</li>`).join('')}</ul></div>`;
     }
   }
   if (!dg.length && !cases.length && !syl.length && !rec.length && !shf.length && !enf.length && !gov.length) h += `<div class="empty">No cases indexed for this provision yet.</div>`;
@@ -1317,7 +1343,7 @@ async function mapView(parts) {
           ${nx ? `<div class="mapnext"><span class="eyebrow">Next to lock in</span><a class="btn primary" href="#/map/${nx.f.id}">${esc(nx.f.name)} →</a><span class="small muted">${nx.t.x ? `${nx.t.x} provision${nx.t.x === 1 ? ' is' : 's are'} slipping here.` : 'The least locked-in field you are taking this semester.'}</span></div>` : ''}</div></div>
       <div class="mapgrid">${rows.map(({ f, t, mine }) => `<a class="mtile f-${f.id}${mine ? '' : ' dim'}" href="#/map/${f.id}"><span class="mth"><span><span class="p">${f.n} · ${esc(f.pname)}</span><span class="t">${esc(f.name)}</span></span>${ringHTML(t, 52)}</span>${waffle(t)}<span class="ml">${lockLine(t)}</span></a>`).join('')}</div>
       ${LEGEND}<p class="tiny muted">Each square in a tile is 1% of that field. Faded fields are outside this semester. <a href="#/learn">Change your fields</a> · <a href="#/about">What “locked in” means</a></p>
-      <div class="mapextra"><a class="card codecard" href="#/laws"><span class="eyebrow">The whole statute book</span><span class="t">Every Philippine statute</span><span class="small muted">${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} laws from 1900 to today, as enacted, each with the later laws that changed it.</span></a><a class="card codecard" href="#/history"><span class="eyebrow">Legal history</span><span class="t">How Philippine law evolved</span><span class="small muted">The eras, from custom and the Spanish codes to 1987, and each code’s own history.</span></a><a class="card codecard" href="#/treaties"><span class="eyebrow">International law</span><span class="t">Treaties binding the Philippines</span><span class="small muted">The treaties, how they enter Philippine law, the laws that carry them out.</span></a><a class="card codecard" href="#/shifts"><span class="eyebrow">Across the fields</span><span class="t">How the doctrine changed</span><span class="small muted">Where the Court abandoned its own rule: old rule, new rule, the reasons, the dissents.</span></a><a class="card codecard" href="#/enforce"><span class="eyebrow">After you win</span><span class="t">Enforcing a judgment</span><span class="small muted">Nine stages from attachment to the ten-year clock, with case files to practise on.</span></a><a class="card codecard" href="#/govern"><span class="eyebrow">Before you argue</span><span class="t">Which law governs?</span><span class="small muted">Old or new Civil Code? The law of the date, the place and the rank, with land disputes worked in full.</span></a></div></div>`;
+      <div class="mapextra"><a class="card codecard" href="#/laws"><span class="eyebrow">The whole statute book</span><span class="t">Every Philippine statute</span><span class="small muted">${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} laws from 1900 to today, as enacted, each with the later laws that changed it.</span></a><a class="card codecard" href="#/history"><span class="eyebrow">Legal history</span><span class="t">How Philippine law evolved</span><span class="small muted">The eras, from custom and the Spanish codes to 1987, and each code’s own history.</span></a><a class="card codecard" href="#/treaties"><span class="eyebrow">International law</span><span class="t">Treaties binding the Philippines</span><span class="small muted">The treaties, how they enter Philippine law, the laws that carry them out.</span></a><a class="card codecard" href="#/shifts"><span class="eyebrow">Across the fields</span><span class="t">How the doctrine changed</span><span class="small muted">Where the Court abandoned its own rule: old rule, new rule, the reasons, the dissents.</span></a><a class="card codecard" href="#/enforce"><span class="eyebrow">After you win</span><span class="t">Enforcing a judgment</span><span class="small muted">Nine stages from attachment to the ten-year clock, with case files to practice on.</span></a><a class="card codecard" href="#/govern"><span class="eyebrow">Before you argue</span><span class="t">Which law governs?</span><span class="small muted">Old or new Civil Code? The law of the date, the place and the rank, with land disputes worked in full.</span></a></div></div>`;
   } else if (!cid) {
     // level 1: one field — its whole path in the order it is best learned: lessons, walks, codes, changes of course, case files
     const f = CUR.byId[fid]; if (!f) return mapView([]);
@@ -1760,7 +1786,7 @@ async function b2View(id, q) {
   const tab = q.get('tab') || 'elements';
   const ordered = [f.crimes.find(c => c.id === f.base), ...f.crimes.filter(c => c.id !== f.base)];
   let body = '';
-  if (tab === 'elements') body = `<p class="howto">Learn the base crime first. Then read each neighbour for one thing only: the element under <b>Sets it apart</b>. That element is what the examiner is testing.</p>` + ordered.map(c => crimeHTML(c, f)).join('');
+  if (tab === 'elements') body = `<p class="howto">Learn the base crime first. Then read each neighbor for one thing only: the element under <b>Sets it apart</b>. That element is what the examiner is testing.</p>` + ordered.map(c => crimeHTML(c, f)).join('');
   if (tab === 'compare') body = `<div class="row" style="margin-bottom:8px"><p class="small muted" style="margin:0;flex:1">Cover the table and recite one row across every crime, then check. Tap a hidden cell to reveal it.</p><button class="btn sm" id="hide">Hide the answers</button></div>
     <div class="mxwrap"><table class="mx"><thead><tr><th></th>${ordered.map((c, j) => `<th class="${j ? '' : 'b'}">${j ? '' : '<small>Base</small>'}<a href="#/b2/${f.id}?tab=elements#c-${c.id}">${esc(c.name)}</a></th>`).join('')}</tr></thead><tbody>${f.rows.map((r, i) => `<tr class="${/makes it this crime|sets it apart|decisive/i.test(r) ? 'key' : /^penalty/i.test(r) ? 'pen' : ''}"><th>${esc(r)}</th>${ordered.map((c, j) => `<td class="${j ? '' : 'b'}">${esc(f.table[c.id][i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="tiny muted" style="margin-top:8px">The tinted row is the decisive one: if you can say it for every column, you can tell these crimes apart.</p>`;
@@ -1861,6 +1887,7 @@ async function syllabusView(id, q) {
 async function aboutView() {
   setNav('about');
   let pr = null; try { pr = await getJSON('data/proofreading.json?v=' + CAT.built); } catch (e) {}
+  await loadOv();
   main.innerHTML = `<div style="max-width:820px"><h1>About Sinag · Codal Studio</h1>
   <p>The codal provision is the backbone. Everything else — explanations, cases, drills — hangs on the verbatim text.</p>
   <h2>How this is designed</h2>
@@ -1889,9 +1916,9 @@ async function aboutView() {
   <li><b>Recall, spaced and mixed.</b> Retrieving from memory beats re-reading (Roediger and Karpicke, 2006); spacing reviews over days beats cramming (Cepeda and others, 2006); mixing topics in practice beats blocking them (Rohrer and Taylor, 2007).</li>
   <li><b>Text that shows its structure.</b> Signalling how material is organised, and breaking it into short segments, helps learners build a model of it (Mayer, <i>Multimedia Learning</i>, 2009: the signalling and segmenting principles). So in each provision, enumerations hang from a numbered margin and say how many items follow, each proviso starts on its own line, and a colour always means the same thing: red for penalties, gold for numbers, violet for exceptions and provisos, blue for conditions, green for definitions. Not a word of the law is changed.</li>
   <li><b>Few highlights.</b> Marking much of a text does little for learning (Dunlosky and others, 2013, rated highlighting low in usefulness), so only a few kinds of words are marked by default. Turn each kind on or off under Highlights.</li>
-  <li><b>One thing stands out.</b> An item that differs from those around it is remembered better (von Restorff, 1933). Each Book Two crime card sets off one element, the one that separates the crime from its neighbours.</li>
+  <li><b>One thing stands out.</b> An item that differs from those around it is remembered better (von Restorff, 1933). Each Book Two crime card sets off one element, the one that separates the crime from its neighbors.</li>
   <li><b>Judge your own memory.</b> Before checking a recall you say how sure you are. Learners who overrate what they know stop studying too soon (Dunlosky and Rawson, 2012), and errors made with high confidence are corrected more lastingly once shown (Butterfield and Metcalfe, 2001, the hypercorrection effect). Progress shows how well your confidence matches your accuracy.</li>
-  <li><b>Write it the way you will be tested.</b> The Bar answer mode practises the Answer–Legal basis–Application–Conclusion form, graded against the provision’s own elements, conditions and exceptions: practising the retrieval you will need on the exam transfers best (transfer-appropriate processing; Morris, Bransford and Franks, 1977).</li>
+  <li><b>Write it the way you will be tested.</b> The Bar answer mode practices the Answer–Legal basis–Application–Conclusion form, graded against the provision’s own elements, conditions and exceptions: practicing the retrieval you will need on the exam transfers best (transfer-appropriate processing; Morris, Bransford and Franks, 1977).</li>
   <li><b>A comfortable line.</b> Study text is kept to about 65 characters a line. On screen, moderate lines have been linked with better comprehension than very long ones (Dyson and Haselgrove, 2001).</li></ul>
   <p class="small muted">These are general findings about memory, not studies of this app. The pictures suggested for each topic are our own inventions; replace any that do not stick with your own. A place you know well works even better: use “Use a place you know” on the Today screen.</p>
   <h2 id="coverage">What Philippine law is in Sinag</h2>
@@ -1913,8 +1940,10 @@ async function aboutView() {
   <li>Syllabus: your Con Law 2, Crim 1, Crim 2 (Modules 1–9), Legal & Judicial Ethics and Public International Law syllabi. Each case is filed under the provision cited in the same outline line or section; where the syllabus cites none, under the provision the case actually construes, and the provision page says how it was filed.</li>
   <li>Recent rulings (2023–2026): checked against the decisions on LawPhil, the SC E-Library and Supreme Court releases, or reputable news reports of them. Each ruling is marked by how it was verified; holdings are written in our own words.</li></ul>
   <div class="note">Statutes, decrees and executive issuances are works of the Government and carry no copyright (RA 8293, Sec. 176.1). None of these sources is the official text. Before you cite a provision in a pleading, check the Official Gazette or the certified copy.</div>
+  <h2 style="margin-top:20px">What is explained, and what is not yet</h2>
+  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine; the textbook and syllabus lists are citations, to be read in the reports. Nothing here is a substitute for the decision or the official text.</p>
   <h2 style="margin-top:20px">Proofreading</h2>
-  <p class="small">Every text went through: (1) removal of LawPhil anti-copying watermarks and markup; (2) numbering checks for gaps, duplicates and merged provisions; (3) automatic flags for repeated words, unbalanced parentheses and broken hyphenation; (4) for Civil Code Arts. 1157–1439, a word-by-word comparison with the codal text printed in De Leon; (5) separation of provisions the source had run into the preceding one (e.g. Civil Code Arts. 213, 437, 1602, 2075) — using the source’s own words; (6) a spelling and transcription pass over every text: slips in the source transcription (“Commisssioner”, “the the”, a stray full stop inside a sentence, words dropped from PD 1083 Art. 27 or RPC Art. 21) are corrected, and the provision lists each correction; (7) for the Administrative Code, a last pass that removes OCR debris (stray marks, page numbers, running heads), reads garbled words from the scan or the LawPhil text, restores headings the OCR had read as text, and rejoins paragraphs broken at a line or page end. Each correction is shown on the provision it touches with its basis, or in the log below. Typography (dashes, spacing) is normalized; words of the law are never silently changed.</p>
+  <p class="small">Every text went through: (1) removal of LawPhil anti-copying watermarks and markup; (2) numbering checks for gaps, duplicates and merged provisions; (3) automatic flags for repeated words, unbalanced parentheses and broken hyphenation; (4) for Civil Code Arts. 1157–1439, a word-by-word comparison with the codal text printed in De Leon; (5) separation of provisions the source had run into the preceding one (e.g. Civil Code Arts. 213, 437, 1602, 2075) — using the source’s own words; (6) a spelling and transcription pass over every text: slips in the source transcription (“Commisssioner”, “the the”, a stray full stop inside a sentence, words dropped from PD 1083 Art. 27 or RPC Art. 21) are corrected, and the provision lists each correction; (7) for the Administrative Code, a last pass that removes OCR debris (stray marks, page numbers, running heads), reads garbled words from the scan or the LawPhil text, restores headings the OCR had read as text, and rejoins paragraphs broken at a line or page end. (8) the case lists were checked against one another: where the same reported case appeared with two spellings, or a reporter volume and a year that cannot go together, the slip is corrected and logged under “cases”. Each correction is shown on the provision it touches with its basis, or in the log below. Typography (dashes, spacing) is normalized; words of the law are never silently changed.</p>
   ${pr ? `<div class="card flat small" style="overflow-x:auto"><b>Correction log (${pr.errata.length})</b><table class="table">${pr.errata.map(e => `<tr><td>${esc(e.code)}</td><td>${esc(e.n)}</td><td>${esc(e.note)}</td><td>${e.applied ? '✓' : '—'}</td></tr>`).join('')}</table>
     <b>Open numbering notes</b><ul>${Object.entries(pr.numbering).filter(([, v]) => v.length).map(([k, v]) => `<li>${esc(meta(k)?.short || k)}: ${esc(v.join('; '))}</li>`).join('')}</ul></div>` : ''}
   <h2 style="margin-top:20px">Your data</h2><p class="small">Progress, notes and bookmarks stay in this browser. Nothing is sent anywhere unless you use the optional AI tutor, which sends only the provision you are viewing and your question.</p>
@@ -1932,6 +1961,9 @@ async function loadShifts() {
     SHF = await getJSON('data/shifts.json?v=' + (CAT.xhash || CAT.built)).catch(() => ({ shifts: [] }));
     SHF.byId = {}; SHF.byLink = {};
     SHF.shifts.forEach(x => { SHF.byId[x.id] = x; x.links.forEach(l => (SHF.byLink[l] = SHF.byLink[l] || []).push(x)); });
+    SHF.byCase = {};
+    SHF.shifts.forEach(x => x.timeline.forEach(e => { if (!e.case) return; const g = caseDocket(e.cite); const rec = { id: x.id, role: e.role, title: x.title };
+      if (g) SHF.byCase['g' + g] = rec; SHF.byCase['n' + caseNorm(e.case) + '|' + e.y] = rec; }));
   }
   return SHF;
 }
@@ -2130,6 +2162,19 @@ function enforceDrills(q, base) {
    Research training: the law in force at the operative event (time), the system when facts cross a border (place),
    and the rank of the sources that apply together. A date tool answers "what was in force then"; land is worked
    gate by gate; worked problems reveal one step at a time; the case files join the same memory as the provisions. */
+// Written context: an overview of each law, and explanations of the standard closing clauses
+let OV = null;
+async function loadOv() {
+  if (!OV) OV = await getJSON('data/overviews.json?v=' + (CAT.ohash || CAT.built)).catch(() => ({ codes: {}, clauses: {}, by: {} }));
+  return OV;
+}
+function overviewCard(cid, open) {
+  const o = OV && OV.codes[cid]; if (!o) return '';
+  return `<div class="card flat ovw"><div class="row"><h3 style="margin:0">What this law does</h3><span class="spacer"></span><span class="chip ok">Written for this law</span></div>
+    <p class="explain" style="margin:8px 0 0">${esc(o.x)}</p>
+    ${o.k && o.k.length ? `<details${open ? ' open' : ''}><summary><span class="dl" style="display:inline">Master these first</span></summary><ul class="els" style="margin-top:6px">${o.k.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    <p class="tiny muted" style="margin:10px 0 0">A study aid in our own words. The verbatim text controls.</p></div>`;
+}
 let GOV = null;
 async function loadGov() {
   if (!GOV) {
@@ -2484,6 +2529,90 @@ function extraHits(terms) {
 }
 
 /* ------------------------------------------------------------------ router */
+
+/* ---------- welcome: the landing page a first visit opens on ---------- */
+async function welcomeView() {
+  setNav('');
+  await Promise.all([loadShifts(), loadEnforce(), loadOv()]);
+  const nLaws = Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0);
+  const st = (OV && OV.stats) || { own: 0, clause: 0 };
+  const N = n => n.toLocaleString();
+  const cz = (a) => `<button class="cz" type="button" data-a="${esc(a)}" aria-label="Hidden words. Tap to reveal."><span>${'·'.repeat(Math.max(6, Math.round(a.length * .8)))}</span></button>`;
+  main.innerHTML = `<div class="wl">
+  <section class="wl-hero"><div class="wl-rays" aria-hidden="true"></div>
+    <div class="wl-copy"><p class="wl-eyebrow">Sinag <span>·</span> a ray of light on the codals</p>
+      <h1>Know the law <em>by heart</em>, and know why.</h1>
+      <p class="wl-lead">Philippine law, studied one provision at a time. Read the exact words, take them apart, recall them, and tie them to the cases. Sinag brings each one back just before you would forget it.</p>
+      <div class="row"><a class="btn wl-go" href="#/lesson/read-provision" data-wl>Start with ten minutes</a><a class="btn wl-ghost" href="#/" data-wl>Open Today</a></div>
+      <p class="wl-fine">No account. Your progress stays on this device.</p></div>
+    <div class="wl-house">${figure()}</div>
+  </section>
+  <section class="wl-ledger" aria-label="What is inside">
+    <div><b>${N(CAT.total)}</b><span>provisions in ${CAT.codes.length} codes, special laws and rules, verbatim</span></div>
+    <div><b>${N(nLaws)}</b><span>statutes, decrees and executive orders, each with what amended or repealed it</span></div>
+    <div><b>${N(st.own + st.clause)}</b><span>provisions with a written explanation; every other one is taken apart sentence by sentence</span></div>
+    <div><b>${SHF.shifts.length}</b><span>changes of doctrine traced case by case, with the reasons and the dissents</span></div>
+  </section>
+  <section class="wl-method"><header><span class="wl-kicker">The method</span><h2>Four steps on every provision</h2><p>Shown here on the first section of the Bill of Rights. Every provision in the library opens the same way.</p></header>
+    <ol class="wl-steps">
+      <li><div class="wl-m"><i>1</i><b>Read</b><span>the words as enacted</span></div>
+        <div class="wl-b"><p class="wl-law"><span class="wl-sec">Art. III, Sec. 1.</span> No person shall be deprived of life, liberty, or property without due process of law, nor shall any person be denied the equal protection of the laws.</p></div></li>
+      <li><div class="wl-m"><i>2</i><b>Understand</b><span>in the order a judge reads</span></div>
+        <div class="wl-b"><dl class="wl-anat"><div><dt>The rule</dt><dd>No person shall be deprived of life, liberty, or property</dd></div><div><dt>Condition</dt><dd>without due process of law</dd></div><div><dt>And</dt><dd>no person shall be denied the equal protection of the laws</dd></div></dl>
+        <p class="wl-note">Then a plain-language explanation, the key points, why the rule exists, and the traps examiners set.</p></div></li>
+      <li><div class="wl-m"><i>3</i><b>Recall</b><span>with the text hidden</span></div>
+        <div class="wl-b"><p class="wl-law wl-cloze">No person shall be deprived of ${cz('life, liberty, or property')} without ${cz('due process of law')}, nor shall any person be denied the ${cz('equal protection')} of the laws.</p>
+        <p class="wl-note" id="czn">Say the hidden words, then tap each blank to check yourself.</p></div></li>
+      <li><div class="wl-m"><i>4</i><b>Connect</b><span>to the cases</span></div>
+        <div class="wl-b"><ul class="wl-cases"><li><span>Ermita-Malate Hotel and Motel Operators Association v. City Mayor of Manila</span><small>G.R. No. L-24693, July 31, 1967</small></li><li><span>White Light Corporation v. City of Manila</span><small>G.R. No. 122846, January 20, 2009</small></li></ul>
+        <p class="wl-note">Cases from your textbooks and syllabus sit under the provision they construe, with recent rulings and a mark wherever the Court later changed its rule.</p></div></li>
+    </ol>
+    <p class="wl-after">You rate how well you recalled it. The schedule then returns each provision when your memory of it is about to slip.</p>
+  </section>
+  <section class="wl-fields"><header><span class="wl-kicker">The library</span><h2>Eight fields, one building</h2><p>Each field has a fixed place on the House of Law, from the pediment to the steps, so the place itself becomes a cue.</p></header>
+    <ol>${CUR.fields.map(f => `<li class="f-${f.id}"><a href="#/map/${f.id}" data-wl><i>${f.n}</i><span><b>${esc(f.name)}</b><em>${esc(f.q)}</em></span><small>${esc(f.pname)}</small></a></li>`).join('')}</ol>
+  </section>
+  <section class="wl-past"><header><span class="wl-kicker">Past the codals</span><h2>What a provision alone does not teach</h2></header>
+    <div class="wl-links">
+      <a href="#/shifts" data-wl><b>How the doctrine changed</b><span>Competing lines of cases, and why the Court moved from one to the other.</span></a>
+      <a href="#/govern" data-wl><b>Which law governs?</b><span>Old Civil Code or new? Find the law that applies to your facts, by date, place and rank.</span></a>
+      <a href="#/enforce" data-wl><b>Enforcing judgments</b><span>${ENF.moves.length} moves for turning a writ of execution into actual recovery.</span></a>
+      <a href="#/laws" data-wl><b>Every statute, with its history</b><span>From the Acts of the Philippine Commission to this year’s Republic Acts.</span></a>
+      <a href="#/treaties" data-wl><b>Treaties the Philippines honors</b><span>What each one requires, and how it enters domestic law.</span></a>
+      <a href="#/syllabus/recent" data-wl><b>Recent rulings</b><span>Decisions from 2023 onward, each marked by how it was verified.</span></a>
+    </div>
+  </section>
+  <section class="wl-honest"><header><span class="wl-kicker">Read this once</span><h2>What Sinag is, and is not</h2></header>
+    <ul><li><b>The text is verbatim, but it is not the official copy.</b> It comes from public transcriptions and your own scans, proofread and corrected in the open. Before you cite a provision in a pleading, check the Official Gazette or a certified copy.</li>
+    <li><b>Explanations are study aids in our own words.</b> ${N(st.own)} provisions have one written for them, and ${N(st.clause)} more carry the explanation of their standard clause. The rest show an overview of their law and a sentence-by-sentence breakdown.</li>
+    <li><b>Holdings are paraphrased.</b> Anything not checked against the decision itself says so. Read the full text before you rely on it.</li></ul>
+    <div class="row"><a class="btn primary" href="#/lesson/read-provision" data-wl>Read the first lesson</a><a class="btn" href="#/about" data-wl>Sources and proofreading</a></div>
+  </section></div>`;
+  main.querySelectorAll('[data-wl]').forEach(a => a.addEventListener('click', () => { S.settings.welcomed = 1; save(); }));
+  let left = main.querySelectorAll('.cz').length;
+  main.querySelectorAll('.cz').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; b.classList.add('on'); b.firstChild.textContent = b.dataset.a; b.setAttribute('aria-label', b.dataset.a);
+    if (--left === 0) $('#czn').textContent = 'That is active recall. Pulling the words out of memory, not rereading them, is what makes them stay.'; });
+}
+const firstVisit = () => !S.settings.welcomed && !S.last && !Object.keys(S.cards).length;
+function weekStrip() {
+  const out = []; const DN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  for (let k = 6; k >= 0; k--) { const d = new Date(Date.now() - k * 864e5); const key = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); const v = S.days[key]; const n = v ? v.r + v.n : 0;
+    out.push(`<span class="wd${n ? ' on' : ''}${k === 0 ? ' now' : ''}" title="${key}: ${n} studied"><i></i>${DN[d.getDay()]}</span>`); }
+  return `<div class="week" aria-label="Your last seven days">${out.join('')}</div>`;
+}
+/* reading size: scales every rem on the page */
+const TZ = [['Small', .92], ['Standard', 1], ['Large', 1.12], ['Larger', 1.25]];
+function applyTz() { document.documentElement.style.setProperty('--tz', S.settings.tz || 1); }
+function readingPanel() {
+  let p = $('#aapanel'); if (p) { p.remove(); return; }
+  p = document.createElement('div'); p.id = 'aapanel'; p.className = 'aapanel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Reading size');
+  const draw = () => { p.innerHTML = `<b>Text size</b><div class="seg">${TZ.map(([l, v]) => `<button type="button" data-v="${v}" class="${(S.settings.tz || 1) === v ? 'on' : ''}">${l}</button>`).join('')}</div><p class="tiny muted" style="margin:8px 0 0">Applies to every page on this device.</p>`;
+    p.querySelectorAll('button').forEach(b => b.onclick = () => { S.settings.tz = +b.dataset.v; save(); applyTz(); draw(); }); };
+  draw(); document.body.appendChild(p);
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!p.contains(e.target) && e.target.id !== 'aa') { p.remove(); document.removeEventListener('click', off); } }), 0);
+}
+applyTz();
+
 async function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path0, qs] = h.split('?'); const path = path0.split('#')[0];
@@ -2493,7 +2622,8 @@ async function route() {
   try {
     if (!CAT) CAT = await getJSON('data/catalog.json?v=' + Date.now().toString().slice(0, 7));
     if (!CUR) await loadCur();
-    if (!parts[0]) await home();
+    if (!parts[0]) { if (!location.hash && firstVisit()) await welcomeView(); else await home(); }
+    else if (parts[0] === 'welcome') await welcomeView();
     else if (parts[0] === 'learn') learn();
     else if (parts[0] === 'field') await mapView([parts[1]]);
     else if (parts[0] === 'lesson') lessonView(parts[1]);
@@ -2528,6 +2658,7 @@ async function route() {
 window.addEventListener('hashchange', route);
 $('.topsearch').addEventListener('submit', e => { e.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent($('#q').value); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent(e.target.value); } });
+$('#aa') && ($('#aa').onclick = readingPanel);
 route();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available in this host */ }
 })();

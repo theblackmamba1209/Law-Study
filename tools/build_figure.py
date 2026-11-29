@@ -1,6 +1,6 @@
 """The memory figure's anatomy.
 
-Source: react-native-body-highlighter by Hicham Elabbassi (MIT licence; see vendor/react-native-body-highlighter-LICENSE.txt).
+Source: react-native-body-highlighter by Hicham Elabbassi (MIT license; see vendor/react-native-body-highlighter-LICENSE.txt).
 We use the front view of its male body: the outline and the muscle-group paths, regrouped for our eight places.
 Output: data/figure.json
 """
@@ -19,7 +19,7 @@ def j(*keys):
     return ' '.join(out)
 muscles = j('chest', 'obliques', 'abs', 'biceps', 'triceps', 'neck', 'trapezius', 'deltoids', 'adductors', 'quadriceps', 'knees', 'tibialis', 'calves', 'forearm', 'ankles')
 fig = {
-    'credit': 'Figure anatomy adapted from react-native-body-highlighter by Hicham Elabbassi, MIT licence.',
+    'credit': 'Figure anatomy adapted from react-native-body-highlighter by Hicham Elabbassi, MIT license.',
     'outline': d['outline'], 'muscles': muscles, 'head': j('head'), 'hair': j('hair'), 'hands': j('hands'), 'feet': j('feet'),
     'hl': {'lab': j('trapezius', 'deltoids'), 'eth': j('chest.right'), 'crim': j('hands.left'), 'com': j('hands.right'), 'intl': j('feet', 'ankles'), 'pol': j('head', 'hair'), 'craft': j('head')},
 }
