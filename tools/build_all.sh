@@ -18,6 +18,7 @@ python3 -I cpra_cases.py | tail -1
 python3 recent_data.py | tail -1
 python3 build_coverage.py | tail -1
 python3 case_errata.py | tail -1
+python3 build_digests.py | tail -1
 # stamp asset versions into index.html
 cd /home/claude/site
 JS=$(sha1sum assets/app.js | cut -c1-8); CSS=$(sha1sum assets/app.css | cut -c1-8)

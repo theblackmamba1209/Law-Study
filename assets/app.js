@@ -612,7 +612,7 @@ async function home() {
   <div class="sect"><h2>The House of Law</h2><span class="spacer"></span><button class="btn sm ghost" id="foc">This semester</button><button class="btn sm ghost" id="pic">Use a place you know</button></div>
   <p class="small muted" style="margin:-4px 0 12px;max-width:65ch">Eight fields, eight places in one building drawn after the Supreme Court on Padre Faura, read from the roof down to the seven steps. A fixed place is a fixed cue: when you forget, walk through the building again.</p>
   <div class="plate bodymap"><div class="pfig">${figure()}</div>${partsList()}<p class="cap">Read from the roof down to the steps. Faded fields are outside this semester.</p></div>
-  <div class="more"><a href="#/map">The whole map</a><a href="#/sprint">Sprint</a><a href="#/syllabus">Syllabus cases</a><a href="#/syllabus/recent">Recent rulings</a><a href="#/shifts">How the doctrine changed</a><a href="#/enforce">Enforcing judgments</a><a href="#/drill">Drill</a><a href="#/search">Find a case</a><a href="#/about">How this works</a><a href="#/welcome">Welcome page</a></div>`;
+  <div class="more"><a href="#/map">The whole map</a><a href="#/sprint">Sprint</a><a href="#/syllabus">Syllabus cases</a><a href="#/digests">Case digests</a><a href="#/syllabus/recent">Recent rulings</a><a href="#/shifts">How the doctrine changed</a><a href="#/enforce">Enforcing judgments</a><a href="#/drill">Drill</a><a href="#/search">Find a case</a><a href="#/about">How this works</a><a href="#/welcome">Welcome page</a></div>`;
   $('#foc').onclick = async () => { if (await chooseFocus()) home(); };
   $('#pic').onclick = () => figurePicture(home);
 }
@@ -803,7 +803,7 @@ function verifyChips(cid, p) {
 
 async function provView(cid, pid, q) {
   setNav('library');
-  const d = await loadCode(cid); await loadExtras(cid); await Promise.all([loadSylIndex(), loadRecent(), loadShifts(), loadEnforce(), loadGov(), loadOv(), cid === 'rpc' ? loadB2().catch(() => null) : null]);
+  const d = await loadCode(cid); await loadExtras(cid); await Promise.all([loadSylIndex(), loadRecent(), loadShifts(), loadEnforce(), loadGov(), loadOv(), loadDg(), cid === 'rpc' ? loadB2().catch(() => null) : null]);
   const p = d.byId[pid];
   if (!p) { main.innerHTML = `<div class="empty">That provision is not in this code. <a href="#/code/${cid}">Back to ${esc(d.short)}</a></div>`; return; }
   const key = ck(cid, pid);
@@ -1026,6 +1026,50 @@ function shiftMark(n, c) {
   const lab = r.role === 'old' ? ['warn', 'rule later changed'] : r.role === 'refine' ? ['', 'rule later refined'] : ['ok', 'the current rule'];
   return ` <a class="chip ${lab[0]} shmark" href="#/shifts/${r.id}" title="${esc(r.title)}">${lab[1]} →</a>`;
 }
+/* ---- digests written from the decision text */
+let DG = null;
+async function loadDg() { if (!DG) DG = await getJSON('data/digests.json?v=' + (CAT.dghash || CAT.built)).catch(() => ({ d: {}, by: {}, stats: {} })); return DG; }
+const dgKey = (k, n, c) => DG && DG.by[k + '|' + n + '|' + (c || '')];
+const dgSlug = k => k.replace(/\s+/g, '-');
+const DGV = { full: ['read in full', 'The whole decision was read before this digest was written.'], parts: ['checked against the decision', 'The facts, issues, ruling and dispositive portion were read in the decision text and each statement here was checked against it. Long opinions were not read line by line.'] };
+function digestBody(d) {
+  return `<div class="dg dgx">
+    <div class="d-i"><b>The question</b>${esc(d.q)}</div>
+    <div class="d-f"><b>Facts</b>${esc(d.f)}</div>
+    <div class="d-r"><b>Held</b>${esc(d.h)}</div>
+    <div class="d-s"><b>Reasoning</b><ol>${d.r.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div class="d-w"><b>Doctrine</b>${esc(d.doc)}</div>
+    <div class="d-n"><b>A judge’s note</b>${esc(d.note)}</div>
+    <div class="tiny muted d-b">${esc(d.b)} · <span title="${esc(DGV[d.v][1])}">${DGV[d.v][0]}</span></div></div>`;
+}
+function digestFold(key) {
+  const d = key && DG.d[key]; if (!d) return '';
+  return `<details class="dgst"><summary><span class="chip ok">Digest</span><span class="dq">${esc(d.q)}</span></summary>${digestBody(d)}<p class="tiny" style="margin:8px 0 0"><a href="#/digest/${dgSlug(key)}">Open this digest on its own page</a></p></details>`;
+}
+async function digestView(slug) {
+  setNav('syllabus');
+  const [dg, sy] = await Promise.all([loadDg(), loadSyllabus(), loadShifts()]);
+  const title = id => (sy.courses.find(c => c.id === id) || {}).title || id;
+  if (slug) {
+    const key = Object.keys(dg.d).find(k => dgSlug(k) === slug), d = key && dg.d[key];
+    if (!d) { main.innerHTML = '<div class="empty">That digest is not here. <a href="#/digests">All digests</a></div>'; return; }
+    const keys = Object.keys(dg.d), i = keys.indexOf(key);
+    const where = Object.entries(dg.by).filter(([, v]) => v === key).map(([k]) => k.split('|')[0]);
+    const nav = (j, lab) => keys[j] ? `<a class="btn ghost" href="#/digest/${dgSlug(keys[j])}">${lab} ${esc(dg.d[keys[j]].n)}</a>` : '';
+    main.innerHTML = `<p class="small"><a href="#/digests">← All digests</a></p>
+      <article class="case dgpage"><h1 class="cn">${esc(d.n)}</h1><div class="cc">${esc(d.c)}${shiftMark(d.n, d.c)}</div>${digestBody(d)}</article>
+      <p class="small muted">Assigned in: ${[...new Set(where)].map(w => `<a href="#/syllabus/${w}?q=${encodeURIComponent(d.n.split(' v. ')[0].split(',')[0])}">${esc(title(w))}</a>`).join(' · ') || 'no syllabus on file'}. A digest is a guide to the decision, not a substitute for it. Read the decision before you cite it.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${nav(i - 1, '←')}<span class="spacer"></span>${nav(i + 1, '→')}</div>`;
+    return;
+  }
+  const st = Object.entries(dg.stats || {});
+  main.innerHTML = `<p class="small"><a href="#/syllabus">← Syllabus</a></p><h1>Case digests</h1>
+    <p class="muted">Each digest here was written after reading the decision itself: the question, the facts that mattered, what the Court held and why, the doctrine to carry, and a note on how far the case goes. A chip on each says how it was checked.</p>
+    <div class="note blue" style="margin:10px 0"><b>${Object.keys(dg.d).length} digests so far.</b> ${st.map(([k, v]) => `${esc(title(k))}: ${v.done} of ${v.total.toLocaleString()} case entries`).join('. ')}. Cases without a digest are still listed in the syllabus as citations. Decisions before 2005 are not yet in the text collection the digests are written from.</div>
+    <input id="dgq" placeholder="Filter by case name or word" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);margin:6px 0 12px">
+    <div id="dgl">${Object.entries(dg.d).map(([k, d]) => `<a class="card flat dgrow" href="#/digest/${dgSlug(k)}" data-t="${esc((d.n + ' ' + d.c + ' ' + d.q + ' ' + d.doc).toLowerCase())}"><span class="cn">${esc(d.n)}</span><span class="cc">${esc(d.c)}</span><span class="small">${esc(d.doc)}</span></a>`).join('')}</div>`;
+  $('#dgq').oninput = e => { const t = e.target.value.trim().toLowerCase(); $$('.dgrow').forEach(a => a.hidden = !!t && !a.dataset.t.includes(t)); };
+}
 function recentHTML(rec, withProv) {
   return rec.map(r => `<div class="case recent"><div class="row" style="gap:6px"><div class="cn" style="flex:1;min-width:200px">${esc(r.n)}</div>${r.st === 'decision' ? '<span class="chip ok" title="Docket and date checked against the decision or an official/library listing">verified: decision</span>' : '<span class="chip warn" title="From a Supreme Court release or a news report of the ruling — read the full text before citing">verified: SC release / news</span>'}</div>
     <div class="cc">${esc([r.g, r.d, r.ct].filter(Boolean).join(' · '))}</div>
@@ -1036,7 +1080,7 @@ function sylHTML(syl) {
   const by = {};
   syl.forEach(c => (by[c.k] = by[c.k] || []).push(c));
   return Object.entries(by).map(([k, arr]) => `<div class="card flat" style="margin-bottom:10px"><div class="row"><b>${esc(COURSE[k] || k)}</b><span class="spacer"></span><a class="tiny" href="#/syllabus/${k}">open the syllabus</a></div>
-    <ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''}${shiftMark(c.n, c.c)}${c.note ? ` <span class="small muted">— ${esc(c.note)}</span>` : ''}${c.topic ? `<div class="tiny muted">${esc(c.topic)}${c.d ? ' · filed by the outline section' : ''}</div>` : ''}</li>`).join('')}</ul></div>`).join('');
+    <ul style="margin:8px 0 0;padding-left:1.1em">${arr.map(c => `<li><span style="font-family:var(--serif)">${esc(c.n)}</span>${c.c ? `, <span class="muted">${esc(c.c)}</span>` : ''}${shiftMark(c.n, c.c)}${c.note ? ` <span class="small muted">— ${esc(c.note)}</span>` : ''}${c.topic ? `<div class="tiny muted">${esc(c.topic)}${c.d ? ' · filed by the outline section' : ''}</div>` : ''}${DG ? digestFold(dgKey(c.k, c.n, c.c)) : ''}</li>`).join('')}</ul></div>`).join('');
 }
 function casesHTML(cid, pid, n, cases, syl = [], rec = [], shf = [], enf = [], gov = []) {
   let h = '<div class="panel">';
@@ -1835,11 +1879,12 @@ function b2Drill(f, box) {
 /* ---- syllabus */
 async function syllabusView(id, q) {
   setNav('syllabus');
-  const [sy, rc] = await Promise.all([loadSyllabus(), loadRecent()]);
+  const [sy, rc] = await Promise.all([loadSyllabus(), loadRecent(), loadDg(), loadShifts()]);
   if (!id) {
     const nrec = new Set(Object.values(rc.by).flat().map(r => r.n + r.g)).size;
     main.innerHTML = `<h1>Syllabus</h1><p class="muted">Your law-school syllabi, with every case filed under the provision it is taught with. Open a provision’s <b>Cases</b> tab to see them beside the text.</p>
-    <div class="grid g3">${sy.courses.map(c => { const cs = c.items.filter(i => i.t === 'c'); const f = cs.filter(i => (i.links || []).some(l => l.i)).length; return `<a class="card codecard" href="#/syllabus/${c.id}"><span class="t">${esc(c.title)}</span>${c.teacher ? `<span class="c">${esc(c.teacher)}</span>` : ''}<span class="small muted">${cs.length} cases · ${f} filed under a provision</span></a>`; }).join('')}
+    <div class="grid g3">${sy.courses.map(c => { const cs = c.items.filter(i => i.t === 'c'); const f = cs.filter(i => (i.links || []).some(l => l.i)).length; return `<a class="card codecard" href="#/syllabus/${c.id}"><span class="t">${esc(c.title)}</span>${c.teacher ? `<span class="c">${esc(c.teacher)}</span>` : ''}<span class="small muted">${cs.length} cases · ${f} filed under a provision${DG.stats[c.id] ? ` · ${DG.stats[c.id].done} with a digest` : ''}</span></a>`; }).join('')}
+    <a class="card codecard" href="#/digests"><span class="t">Case digests</span><span class="c">written from the decision text</span><span class="small muted">${Object.keys(DG.d).length} so far, each marked by how it was checked</span></a>
     <a class="card codecard" href="#/shifts"><span class="t">How the doctrine changed</span><span class="c">competing cases and the reasons for the change</span><span class="small muted">Old rule, new rule, dissents, current rule</span></a>
     <a class="card codecard" href="#/enforce"><span class="t">Enforcing a judgment</span><span class="c">creative lawyering after the writ</span><span class="small muted">The moves, the rules behind them, case files</span></a>
     <a class="card codecard" href="#/syllabus/recent"><span class="t">Recent jurisprudence, 2023–2026</span><span class="c">checked ${esc(rc.checked || '')}</span><span class="small muted">${nrec} rulings filed under the provisions they apply</span></a></div>`;
@@ -1866,21 +1911,24 @@ async function syllabusView(id, q) {
   const need = [...new Set(c.items.flatMap(i => (i.links || []).map(l => l.c)))];
   await Promise.all(need.map(x => loadCode(x).catch(() => 0)));
   const lab = l => { const d = CODES[l.c]; const pr = d && l.i && d.byId[l.i]; return l.i ? `<a class="chip blue" href="#/p/${l.c}/${l.i}">${esc((meta(l.c) || {}).short || l.c)} ${esc(pr ? pr.l : (l.l || ''))}</a>` : ''; };
-  const only = q.get('only') === 'cases';
+  const only = q.get('only') === 'cases' || q.get('only') === 'digests';
+  const dgOnly = q.get('only') === 'digests';
   const term = (q.get('q') || '').trim().toLowerCase();
+  const ds = DG.stats[id];
   const upd = id === 'ethics' && (rc.general || []).length ? `<div class="note blue" style="margin:10px 0"><b>Updates since this syllabus was written</b><ul style="margin:6px 0 0;padding-left:1.2em">${rc.general.filter(g => g.k === 'ethics').map(g => `<li>${esc(g.x)}${g.u ? ` <a href="${esc(g.u)}" target="_blank" rel="noopener">text</a>` : ''}</li>`).join('')}</ul></div>` : '';
   let n = 0;
   const body = c.items.map(it => {
     if (term && !(((it.n || '') + ' ' + (it.c || '') + ' ' + (it.x || '') + ' ' + (it.topic || '')).toLowerCase().includes(term))) return '';
     if (it.t === 'h') return only ? '' : `<div class="sy-h l${it.lvl || 0}">${esc(it.x)}${(it.links || []).length ? ' ' + it.links.map(lab).join(' ') : ''}${it.q ? `<div class="sy-q">${esc(it.q)}</div>` : ''}</div>`;
-    if (it.t === 'c') { n++; return `<div class="sy-c"><span class="cn">${esc(it.n)}</span>${it.c ? `<span class="muted small">, ${esc(it.c)}</span>` : ''}${it.note ? ` <span class="small muted">— ${esc(it.note)}</span>` : ''}<div>${(it.links || []).map(lab).join(' ') || '<span class="tiny muted">not tied to a provision in the library</span>'}</div></div>`; }
+    if (it.t === 'c') { const dk = dgKey(id, it.n, it.c); if (dgOnly && !dk) return ''; n++; return `<div class="sy-c${dk ? ' has-dg' : ''}"><span class="cn">${esc(it.n)}</span>${it.c ? `<span class="muted small">, ${esc(it.c)}</span>` : ''}${shiftMark(it.n, it.c)}${it.note ? ` <span class="small muted">— ${esc(it.note)}</span>` : ''}<div>${(it.links || []).map(lab).join(' ') || '<span class="tiny muted">not tied to a provision in the library</span>'}</div>${digestFold(dk)}</div>`; }
     return only ? '' : `<div class="sy-n small">${esc(it.x)} ${(it.links || []).map(lab).join(' ')}</div>`;
   }).join('');
   main.innerHTML = `<p class="small"><a href="#/syllabus">← Syllabus</a></p><h1>${esc(c.title)}</h1>${c.teacher ? `<p class="muted">${esc(c.teacher)}</p>` : ''}${upd}
-  <form id="syf" class="row" style="margin:10px 0"><input id="syq" value="${esc(q.get('q') || '')}" placeholder="Find a case or topic in this syllabus" style="flex:1;min-width:180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card)"><label class="small"><input type="checkbox" id="syo" ${only ? 'checked' : ''}> cases only</label><button class="btn">Find</button></form>
+  <form id="syf" class="row" style="margin:10px 0"><input id="syq" value="${esc(q.get('q') || '')}" placeholder="Find a case or topic in this syllabus" style="flex:1;min-width:180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card)"><label class="small"><input type="checkbox" id="syo" ${only && !dgOnly ? 'checked' : ''}> cases only</label>${ds ? `<label class="small"><input type="checkbox" id="syd" ${dgOnly ? 'checked' : ''}> with a digest</label>` : ''}<button class="btn">Find</button></form>
+  ${ds ? `<div class="note blue" style="margin:8px 0"><b>${ds.done} of ${ds.total.toLocaleString()} case entries have a digest</b> written from the decision text. Open the green <b>Digest</b> line under a case to read it. The others are citations for now; decisions before 2005 are not yet in the text collection the digests are written from. <a href="#/syllabus/${id}?only=digests">Show only the digested cases</a> · <a href="#/digests">all digests</a></div>` : ''}
   <p class="tiny muted">${n} case${n === 1 ? '' : 's'} shown. Blue chips open the provision the case is filed under. Cases filed only by their outline section (no codal reference in the syllabus line) say so on the provision page.</p>
   <div class="sy">${body || '<div class="empty">Nothing matches.</div>'}</div>`;
-  $('#syf').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams(); if ($('#syq').value.trim()) p.set('q', $('#syq').value.trim()); if ($('#syo').checked) p.set('only', 'cases'); location.hash = `#/syllabus/${id}` + (p.toString() ? '?' + p : ''); };
+  $('#syf').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams(); if ($('#syq').value.trim()) p.set('q', $('#syq').value.trim()); if ($('#syd') && $('#syd').checked) p.set('only', 'digests'); else if ($('#syo').checked) p.set('only', 'cases'); location.hash = `#/syllabus/${id}` + (p.toString() ? '?' + p : ''); };
 }
 
 /* ---- about */
@@ -1941,7 +1989,7 @@ async function aboutView() {
   <li>Recent rulings (2023–2026): checked against the decisions on LawPhil, the SC E-Library and Supreme Court releases, or reputable news reports of them. Each ruling is marked by how it was verified; holdings are written in our own words.</li></ul>
   <div class="note">Statutes, decrees and executive issuances are works of the Government and carry no copyright (RA 8293, Sec. 176.1). None of these sources is the official text. Before you cite a provision in a pleading, check the Official Gazette or the certified copy.</div>
   <h2 style="margin-top:20px">What is explained, and what is not yet</h2>
-  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine; the textbook and syllabus lists are citations, to be read in the reports. Nothing here is a substitute for the decision or the official text.</p>
+  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: ${CAT.digests ? `${CAT.digests} syllabus cases have a full digest written after reading the decision itself (<a href="#/digests">the digests</a>); each says how it was checked, and the work is going through Constitutional Law 2 first, in syllabus order. ` : ''}Shorter digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine. The rest of the textbook and syllabus lists are citations, to be read in the reports; decisions before 2005 are not yet in the text collection the digests are written from. Nothing here is a substitute for the decision or the official text.</p>
   <h2 style="margin-top:20px">Proofreading</h2>
   <p class="small">Every text went through: (1) removal of LawPhil anti-copying watermarks and markup; (2) numbering checks for gaps, duplicates and merged provisions; (3) automatic flags for repeated words, unbalanced parentheses and broken hyphenation; (4) for Civil Code Arts. 1157–1439, a word-by-word comparison with the codal text printed in De Leon; (5) separation of provisions the source had run into the preceding one (e.g. Civil Code Arts. 213, 437, 1602, 2075) — using the source’s own words; (6) a spelling and transcription pass over every text: slips in the source transcription (“Commisssioner”, “the the”, a stray full stop inside a sentence, words dropped from PD 1083 Art. 27 or RPC Art. 21) are corrected, and the provision lists each correction; (7) for the Administrative Code, a last pass that removes OCR debris (stray marks, page numbers, running heads), reads garbled words from the scan or the LawPhil text, restores headings the OCR had read as text, and rejoins paragraphs broken at a line or page end. (8) the case lists were checked against one another: where the same reported case appeared with two spellings, or a reporter volume and a year that cannot go together, the slip is corrected and logged under “cases”. Each correction is shown on the provision it touches with its basis, or in the log below. Typography (dashes, spacing) is normalized; words of the law are never silently changed.</p>
   ${pr ? `<div class="card flat small" style="overflow-x:auto"><b>Correction log (${pr.errata.length})</b><table class="table">${pr.errata.map(e => `<tr><td>${esc(e.code)}</td><td>${esc(e.n)}</td><td>${esc(e.note)}</td><td>${e.applied ? '✓' : '—'}</td></tr>`).join('')}</table>
@@ -2640,6 +2688,8 @@ async function route() {
     else if (parts[0] === 'progress') progressView();
     else if (parts[0] === 'syllabus') await syllabusView(parts[1], q);
     else if (parts[0] === 'shifts') await shiftsView(parts[1]);
+    else if (parts[0] === 'digests') await digestView();
+    else if (parts[0] === 'digest') await digestView(parts[1]);
     else if (parts[0] === 'laws') await lawsView(parts.slice(1), q);
     else if (parts[0] === 'law') await lawView(parts[1]);
     else if (parts[0] === 'history') await historyView();

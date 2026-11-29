@@ -91,6 +91,13 @@ E = [
  ['Velez vs. Ramas', '40 Phil. 787 [1919]', None, '40 Phil. 787 [1920]', 'decided February 3, 1920'],
  ['Lao Lim vs. Court of Appeals', '191 SCRA 150 [1991]', None, '191 SCRA 150 [1990]', 'decided October 31, 1990'],
  ['Catindig', '74 SCRA 83 [1977]', None, '74 SCRA 83 [1976]', 'volume 74 covers 1976'],
+ # Con Law 2 syllabus: dates and names checked against the decision text while digesting
+ ['Macapagal-Arroyo v. People of the Philippines', 'G.R. No. 220598, July 21, 2016', None, 'G.R. No. 220598, July 19, 2016', 'the decision is dated July 19, 2016'],
+ ['Mison v. Gallegas', 'GR No. 210759, 23 June 2016', 'Mison v. Gallegos', 'GR No. 210759, 23 June 2015', 'the respondent is Judge Gallegos; decided June 23, 2015'],
+ ['Pollo v. Karina Constantino', 'GR 181881, October 8, 2011', 'Pollo v. Constantino-David', 'GR 181881, October 18, 2011', 'decided October 18, 2011'],
+ ['Disini v. The Secretary of Justice', 'GR No. 203335, February 11, 2014', None, 'GR No. 203335, February 18, 2014', 'decided February 18, 2014'],
+ ['Phil. Amusement Gaming Corp. v. De Guzman', 'GR No. 208261,744 SCRA 153, 2015', None, 'GR No. 208261, December 8, 2014, 744 SCRA 153', 'decided December 8, 2014'],
+ ['Gov’t of Hong Kong Special Administrative Region v. Munoz', 'GR No. 207342, 16 August 2016', 'Gov’t of Hong Kong Special Administrative Region v. Muñoz', None, 'the respondent is Juan Antonio Muñoz'],
 ]
 
 # Names spelled two ways for the same reported case: [citation contains, wrong, right]
