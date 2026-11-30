@@ -1099,3 +1099,77 @@ html{font-size:calc(100% * var(--tz,1))}
 a.dgrow{display:grid;gap:2px;margin-bottom:8px;text-decoration:none;color:inherit}
 a.dgrow .cn{font:600 1.02rem/1.3 var(--serif)}a.dgrow .cc{font-size:.8rem;color:var(--ink3)}
 a.dgrow[hidden]{display:none}
+/* ---- back and forward */
+.navbf{display:inline-flex;gap:4px;flex:none}
+.navbf button{width:2.1rem;height:2.1rem;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font:600 1.25rem/1 var(--sans);cursor:pointer;display:grid;place-items:center;padding:0 0 .12em}
+.navbf button:hover:not(:disabled){background:var(--card);color:var(--ink)}
+.navbf button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.navbf button:disabled{opacity:.35;cursor:default}
+@media (max-width:760px){.navbf{margin-left:auto}.navbf+.topsearch+.aa,.top .aa{margin-left:0}}
+@media print{.navbf{display:none}}
+/* ---- layout audit fixes: the Highlights panel must stay inside the page when opened */
+.hlbox{min-width:0;max-width:100%}
+.row:has(>.hlbox[open]){flex-wrap:wrap}
+.hlbox[open]{flex:1 1 100%;text-align:right}
+.hlbox[open] .legend{text-align:left;justify-content:flex-end;max-width:100%}
+@media (max-width:760px){.hlbox[open] .legend{justify-content:flex-start}}
+/* ---- charts and tables that fit their frame at every width */
+.grid.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.heatwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:start}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;grid-template-columns:none;gap:3px;justify-content:start}
+.heat i{aspect-ratio:auto;width:14px;height:14px;border-radius:3px}
+.heat i.today{outline:2px solid var(--brand);outline-offset:1px}
+.heatdays{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font:500 .62rem/14px var(--sans);color:var(--ink3)}
+.heatdays span:nth-child(1){grid-row:1}.heatdays span:nth-child(2){grid-row:3}.heatdays span:nth-child(3){grid-row:5}.heatdays span:nth-child(4){grid-row:7}
+.heatkey{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;margin-top:6px}
+.heatkey .hk{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.heatkey i{display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--line);margin-left:6px}
+.heatkey i.s{background:var(--blue)}.heatkey i.l{background:var(--gold)}.heatkey i.m{background:var(--ok)}
+.fc{max-width:640px}
+.fcd{overflow:visible;font-size:.64rem}
+.fcb.now .fcd{font-weight:700;color:var(--ink2)}
+.covm{display:none}
+.ptable td:first-child{min-width:0}
+@media (max-width:760px){
+  .grid.trio{gap:8px}
+  .grid.trio.cards .card{padding:12px 10px}
+  .grid.trio .stat{font-size:1.45rem}
+  .grid.trio .small{font-size:.74rem;line-height:1.3}
+  .fc{gap:2px}
+  .ptable{width:100%;table-layout:fixed}
+  .ptable th:nth-child(5),.ptable td:nth-child(5){display:none}
+  .ptable th,.ptable td{padding:8px 4px;font-size:.84rem}
+  .ptable th{font-size:.72rem;letter-spacing:.01em;white-space:nowrap}
+  .ptable td:first-child{overflow-wrap:anywhere}
+  .ptable td:nth-child(n+2){white-space:nowrap}
+  .ptable th:nth-child(1){width:34%}.ptable th:nth-child(2){width:24%}.ptable th:nth-child(3),.ptable th:nth-child(4){width:21%}
+  .ptable th:nth-child(n+2),.ptable td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+  .covm{display:block;margin-top:5px}
+}
+@media (max-width:360px){.heat{grid-template-rows:repeat(7,12px);grid-auto-columns:12px}.heat i{width:12px;height:12px}.heatdays{grid-template-rows:repeat(7,12px);line-height:12px}}
+/* the House of Law plate lines up with the cards above it */
+@media (min-width:901px){.plate.bodymap{max-width:none}.plate .pfig .fig{max-width:380px}}
+/* long addresses and unbroken strings wrap instead of pushing the page sideways */
+main{overflow-wrap:break-word}
+main a[href^="http"]{overflow-wrap:anywhere}
+@media (max-width:380px){.fcn{font-size:.58rem;letter-spacing:-.02em}.fcd{font-size:.58rem}}
+/* ---- nothing may push the page sideways, from a 320px phone to a wide desktop */
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.tiles,.mapgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.mcodes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mblocks{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.thennow{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.mapextra{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.grid>*,.sy>*,.mcodes>*,.mblocks>*,.tiles>*,.mapgrid>*,.thennow>*,.mapextra>*,.field>*,.row>*,.mhstat>*{min-width:0}
+select,input,textarea{max-width:100%;min-width:0}
+.field select,.field input:not([type=checkbox]):not([type=radio]){width:100%;box-sizing:border-box}
+form.row{flex-wrap:wrap}
+form.row select{flex:0 1 auto}
+.mhstat{flex-wrap:wrap}
+.chip{max-width:100%}
+@media (max-width:760px){
+  .chip{white-space:normal;overflow-wrap:anywhere}
+  .row>.chip{flex:0 1 auto}
+  .lk{white-space:normal}
+}

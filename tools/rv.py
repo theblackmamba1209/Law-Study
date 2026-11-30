@@ -17,7 +17,7 @@ def view(f, intro=2300, iss=1300, nsk=26, end=1500, pat=None):
         if p.search(s) and 70 < len(s) < 480:
             print('•', s); k += 1
             if k >= nsk: break
-    print('\n--- [END]'); print(body[e:][:end + 700]); print('--- [after]', t[len(body):len(body) + 420])
+    print('\n--- [END]'); print(body[e:][:end + 700]); print('--- [after]', t[len(body):len(body) + 260])
 if __name__ == '__main__':
     a = sys.argv[1:]; kw = {}
     for x in [x for x in a if '=' in x]:

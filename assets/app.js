@@ -1063,12 +1063,15 @@ async function digestView(slug) {
     return;
   }
   const st = Object.entries(dg.stats || {});
+  const inC = {}; for (const [k, v] of Object.entries(dg.by)) (inC[v] = inC[v] || new Set()).add(k.split('|')[0]);
+  const short = id => title(id).split(' (')[0];
   main.innerHTML = `<p class="small"><a href="#/syllabus">← Syllabus</a></p><h1>Case digests</h1>
     <p class="muted">Each digest here was written after reading the decision itself: the question, the facts that mattered, what the Court held and why, the doctrine to carry, and a note on how far the case goes. A chip on each says how it was checked.</p>
     <div class="note blue" style="margin:10px 0"><b>${Object.keys(dg.d).length} digests so far.</b> ${st.map(([k, v]) => `${esc(title(k))}: ${v.done} of ${v.total.toLocaleString()} case entries`).join('. ')}. Cases without a digest are still listed in the syllabus as citations. Decisions before 2005 are not yet in the text collection the digests are written from.</div>
-    <input id="dgq" placeholder="Filter by case name or word" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);margin:6px 0 12px">
-    <div id="dgl">${Object.entries(dg.d).map(([k, d]) => `<a class="card flat dgrow" href="#/digest/${dgSlug(k)}" data-t="${esc((d.n + ' ' + d.c + ' ' + d.q + ' ' + d.doc).toLowerCase())}"><span class="cn">${esc(d.n)}</span><span class="cc">${esc(d.c)}</span><span class="small">${esc(d.doc)}</span></a>`).join('')}</div>`;
-  $('#dgq').oninput = e => { const t = e.target.value.trim().toLowerCase(); $$('.dgrow').forEach(a => a.hidden = !!t && !a.dataset.t.includes(t)); };
+    <div class="row dgf" style="margin:6px 0 12px"><input id="dgq" placeholder="Filter by case name or word" aria-label="Filter the digests" style="flex:1 1 220px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card)">${st.length > 1 ? `<select id="dgc" aria-label="Course" style="padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card)"><option value="">All courses</option>${st.map(([k]) => `<option value="${k}">${esc(short(k))}</option>`).join('')}</select>` : ''}</div>
+    <div id="dgl">${Object.entries(dg.d).map(([k, d]) => `<a class="card flat dgrow" href="#/digest/${dgSlug(k)}" data-c="${[...(inC[k] || [])].join(' ')}" data-t="${esc((d.n + ' ' + d.c + ' ' + d.q + ' ' + d.doc).toLowerCase())}"><span class="cn">${esc(d.n)}</span><span class="cc">${esc(d.c)} · ${[...(inC[k] || [])].map(c => esc(short(c))).join(', ')}</span><span class="small">${esc(d.doc)}</span></a>`).join('')}</div>`;
+  const flt = () => { const t = $('#dgq').value.trim().toLowerCase(), c = $('#dgc') ? $('#dgc').value : ''; $$('.dgrow').forEach(a => a.hidden = (!!t && !a.dataset.t.includes(t)) || (!!c && !a.dataset.c.split(' ').includes(c))); };
+  $('#dgq').oninput = flt; if ($('#dgc')) $('#dgc').onchange = flt;
 }
 function recentHTML(rec, withProv) {
   return rec.map(r => `<div class="case recent"><div class="row" style="gap:6px"><div class="cn" style="flex:1;min-width:200px">${esc(r.n)}</div>${r.st === 'decision' ? '<span class="chip ok" title="Docket and date checked against the decision or an official/library listing">verified: decision</span>' : '<span class="chip warn" title="From a Supreme Court release or a news report of the ruling — read the full text before citing">verified: SC release / news</span>'}</div>
@@ -1691,7 +1694,7 @@ async function searchView(q) {
   const run = async () => {
     const t = $('#sq').value.trim(); const only = $('#sc').value;
     if (!t) { $('#sr').innerHTML = '<p class="muted">Type at least one word.</p>'; return; }
-    history.replaceState(null, '', '#/search?q=' + encodeURIComponent(t));
+    history.replaceState(history.state, '', '#/search?q=' + encodeURIComponent(t));
     const sr = $('#sr'); sr.innerHTML = '<p class="muted">Searching…</p>';
     const phrases = [...t.matchAll(/"([^"]+)"|“([^”]+)”/g)].map(m => (m[1] || m[2]).toLowerCase());
     const rest = t.replace(/"[^"]+"|“[^”]+”/g, ' ');
@@ -1746,13 +1749,15 @@ function memoryCard() {
   const m = memoryStats();
   if (!m.n) return `<div class="card" style="margin-top:14px"><h3>Your memory</h3><p class="small muted">Rate a provision after you recall it and this card starts tracking how well you would remember each one today, what is slipping and what falls due.</p></div>`;
   const mx = Math.max(1, ...m.fc);
-  const day = k => k === 0 ? 'today' : k === 1 ? 'tmrw' : new Date(Date.now() + k * DAY).toLocaleDateString([], { weekday: 'short' });
+  const dn = k => new Date(Date.now() + k * DAY).toLocaleDateString([], { weekday: 'short' });
+  const day = k => k === 0 ? 'today' : k === 1 ? 'tomorrow' : dn(k);
+  const dshort = k => k === 0 ? 'now' : dn(k).slice(0, 2);
   return `<div class="card" style="margin-top:14px"><h3>Your memory</h3>
-    <div class="grid g3"><div><div class="stat">${Math.round(m.avg * 100)}%</div><div class="small muted">average recall right now, across ${m.n.toLocaleString()} ${memNoun(m.n)}</div></div>
+    <div class="grid trio"><div><div class="stat">${Math.round(m.avg * 100)}%</div><div class="small muted">average recall right now, across ${m.n.toLocaleString()} ${memNoun(m.n)}</div></div>
       <div><div class="stat">${m.risk}</div><div class="small muted">below your ${Math.round(goal() * 100)}% target</div></div>
       <div><div class="stat">${m.leeches.length}</div><div class="small muted">stubborn (forgotten ${LEECH}+ times)</div></div></div>
     <p class="small" style="margin:14px 0 6px"><b>Coming due, next 14 days</b></p>
-    <div class="fc" role="img" aria-label="Provisions falling due each day for the next 14 days">${m.fc.map((n, k) => `<div class="fcb" title="${day(k)}: ${n}"><span class="fcn">${n || ''}</span><i style="height:${Math.round(n / mx * 100)}%"></i><span class="fcd">${day(k)}</span></div>`).join('')}</div>
+    <div class="fc" role="img" aria-label="Provisions falling due each day for the next 14 days">${m.fc.map((n, k) => `<div class="fcb${k === 0 ? ' now' : ''}" title="${day(k)}: ${n}"><span class="fcn">${n || ''}</span><i style="height:${Math.round(n / mx * 100)}%"></i><span class="fcd">${dshort(k)}</span></div>`).join('')}</div>
     ${m.leeches.length ? `<p class="small" style="margin:14px 0 4px"><b>Stubborn provisions.</b> Rereading will not fix these. Give each one a vivid picture hook and take it apart again.</p><ul class="small">${m.leeches.slice(0, 20).map(k => { const [h, l] = keyLabel(k); const cc = S.cards[k]; return `<li><a href="${h}">${esc(l)}</a> <span class="muted">· forgotten ${cc.lapses}×${S.hooks[k] ? ' · has a picture' : ''}</span></li>`; }).join('')}</ul>` : ''}
     <p class="tiny muted" style="margin:10px 0 0">Recall is estimated by the FSRS memory model from your own ratings. It is a forecast, not a grade: rate honestly and it gets better.</p></div>`;
 }
@@ -1760,14 +1765,16 @@ function progressView() {
   setNav('progress');
   const rows = CAT.codes.map(c => ({ c, k: counts(c.id) })).filter(r => r.k.touched || r.c.core);
   const tot = rows.reduce((a, r) => ({ t: a.t + r.k.touched, m: a.m + r.k.m }), { t: 0, m: 0 });
-  const days = []; for (let k = 83; k >= 0; k--) { const d = new Date(Date.now() - k * DAY); const key = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); const v = S.days[key]; const n = v ? v.r + v.n : 0; days.push(`<i class="${n > 40 ? 'm' : n > 15 ? 'l' : n ? 's' : ''}" title="${key}: ${n}"></i>`); }
+  const days = []; const wd = (new Date().getDay() + 6) % 7, span = 11 * 7 + wd;   // 11 full weeks and the current one
+  for (let k = span; k >= 0; k--) { const d = new Date(Date.now() - k * DAY); const key = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); const v = S.days[key]; const n = v ? v.r + v.n : 0; days.push(`<i class="${n > 40 ? 'm' : n > 15 ? 'l' : n ? 's' : ''}${k === 0 ? ' today' : ''}" title="${key}: ${n} reviewed"></i>`); }
   const flags = Object.entries(S.flags);
   main.innerHTML = `<h1>Progress</h1>
-  <div class="grid g3"><div class="card"><div class="stat">${tot.t.toLocaleString()}</div><div class="small muted">provisions opened of ${CAT.total.toLocaleString()}</div></div><div class="card"><div class="stat">${tot.m.toLocaleString()}</div><div class="small muted">mastered (interval ≥ 21 days)</div></div><div class="card"><div class="stat">${dueKeys().length}</div><div class="small muted">due now</div></div></div>
+  <div class="grid trio cards"><div class="card"><div class="stat">${tot.t.toLocaleString()}</div><div class="small muted">provisions opened of ${CAT.total.toLocaleString()}</div></div><div class="card"><div class="stat">${tot.m.toLocaleString()}</div><div class="small muted">mastered (interval ≥ 21 days)</div></div><div class="card"><div class="stat">${dueKeys().length}</div><div class="small muted">due now</div></div></div>
   ${memoryCard()}
-  <div class="card" style="margin-top:14px"><h3>Last 12 weeks</h3><div class="heat">${days.join('')}</div></div>
+  <div class="card" style="margin-top:14px"><h3>Last 12 weeks</h3><div class="heatwrap"><div class="heatdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div><div class="heat" role="img" aria-label="Provisions reviewed each day for the last twelve weeks; each column is a week, ending today">${days.join('')}</div>
+    <div class="heatkey small muted"><span>Each column is a week; the last square is today.</span><span class="hk"><i></i> none <i class="s"></i> 1–15 <i class="l"></i> 16–40 <i class="m"></i> more than 40</span></div></div></div>
   ${calibration()}
-  <div class="card" style="margin-top:14px;overflow-x:auto"><table class="table"><tr><th>Code</th><th>Opened</th><th>Learning</th><th>Mastered</th><th style="width:30%">Coverage</th></tr>${rows.map(r => `<tr><td><a href="#/code/${r.c.id}">${esc(r.c.short)}</a></td><td>${r.k.touched}/${r.k.total}</td><td>${r.k.l}</td><td>${r.k.m}</td><td>${bar(r.k)}</td></tr>`).join('')}</table></div>
+  <div class="card" style="margin-top:14px;overflow-x:auto"><table class="table ptable"><tr><th>Code</th><th>Opened</th><th>Learning</th><th>Mastered</th><th style="width:30%">Coverage</th></tr>${rows.map(r => `<tr><td><a href="#/code/${r.c.id}">${esc(r.c.short)}</a><span class="covm">${bar(r.k)}</span></td><td>${r.k.touched}/${r.k.total}</td><td>${r.k.l}</td><td>${r.k.m}</td><td>${bar(r.k)}</td></tr>`).join('')}</table></div>
   <div class="card" style="margin-top:14px"><h3>Settings</h3><div class="row" style="gap:18px"><label class="small">New provisions per day <input id="npd" type="number" min="0" max="200" value="${S.settings.newPerDay}" style="width:70px;padding:5px;border-radius:8px;border:1px solid var(--line2);background:var(--card)"></label>
     <label class="small">Sprint length <select id="spl" style="padding:5px;border-radius:8px;border:1px solid var(--line2);background:var(--card)">${[3, 5, 10, 15].map(m => `<option value="${m}" ${(S.settings.sprint || 5) === m ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></label>
     <label class="small">Keep my recall at <select id="ret" style="padding:5px;border-radius:8px;border:1px solid var(--line2);background:var(--card)">${[[0.85, '85% · fewer reviews'], [0.9, '90% · recommended'], [0.95, '95% · exam is near']].map(([v, t]) => `<option value="${v}" ${goal() === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -1989,7 +1996,7 @@ async function aboutView() {
   <li>Recent rulings (2023–2026): checked against the decisions on LawPhil, the SC E-Library and Supreme Court releases, or reputable news reports of them. Each ruling is marked by how it was verified; holdings are written in our own words.</li></ul>
   <div class="note">Statutes, decrees and executive issuances are works of the Government and carry no copyright (RA 8293, Sec. 176.1). None of these sources is the official text. Before you cite a provision in a pleading, check the Official Gazette or the certified copy.</div>
   <h2 style="margin-top:20px">What is explained, and what is not yet</h2>
-  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: ${CAT.digests ? `${CAT.digests} syllabus cases have a full digest written after reading the decision itself (<a href="#/digests">the digests</a>); each says how it was checked, and the work is going through Constitutional Law 2 first, in syllabus order. ` : ''}Shorter digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine. The rest of the textbook and syllabus lists are citations, to be read in the reports; decisions before 2005 are not yet in the text collection the digests are written from. Nothing here is a substitute for the decision or the official text.</p>
+  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: ${CAT.digests ? `${CAT.digests} syllabus cases have a full digest written after reading the decision itself (<a href="#/digests">the digests</a>); each says how it was checked, and the work is going through Constitutional Law 2, Criminal Law 1 and Criminal Law 2 in syllabus order. ` : ''}Shorter digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine. The rest of the textbook and syllabus lists are citations, to be read in the reports; decisions before 2005 are not yet in the text collection the digests are written from. Nothing here is a substitute for the decision or the official text.</p>
   <h2 style="margin-top:20px">Proofreading</h2>
   <p class="small">Every text went through: (1) removal of LawPhil anti-copying watermarks and markup; (2) numbering checks for gaps, duplicates and merged provisions; (3) automatic flags for repeated words, unbalanced parentheses and broken hyphenation; (4) for Civil Code Arts. 1157–1439, a word-by-word comparison with the codal text printed in De Leon; (5) separation of provisions the source had run into the preceding one (e.g. Civil Code Arts. 213, 437, 1602, 2075) — using the source’s own words; (6) a spelling and transcription pass over every text: slips in the source transcription (“Commisssioner”, “the the”, a stray full stop inside a sentence, words dropped from PD 1083 Art. 27 or RPC Art. 21) are corrected, and the provision lists each correction; (7) for the Administrative Code, a last pass that removes OCR debris (stray marks, page numbers, running heads), reads garbled words from the scan or the LawPhil text, restores headings the OCR had read as text, and rejoins paragraphs broken at a line or page end. (8) the case lists were checked against one another: where the same reported case appeared with two spellings, or a reporter volume and a year that cannot go together, the slip is corrected and logged under “cases”. Each correction is shown on the provision it touches with its basis, or in the log below. Typography (dashes, spacing) is normalized; words of the law are never silently changed.</p>
   ${pr ? `<div class="card flat small" style="overflow-x:auto"><b>Correction log (${pr.errata.length})</b><table class="table">${pr.errata.map(e => `<tr><td>${esc(e.code)}</td><td>${esc(e.n)}</td><td>${esc(e.note)}</td><td>${e.applied ? '✓' : '—'}</td></tr>`).join('')}</table>
@@ -2268,7 +2275,7 @@ function timeMachine(k, d) {
 }
 function wireTM(path) {
   const k = $('#tmk'), dd = $('#tmd'); if (!k) return;
-  const upd = () => { const c = GOV.byId[k.value]; $('#tmev').textContent = c.ev; $('#tmr').innerHTML = clockHTML(c, dd.value); if (path) history.replaceState(null, '', `#/govern/clock?k=${c.id}${dd.value ? '&d=' + dd.value : ''}`); };
+  const upd = () => { const c = GOV.byId[k.value]; $('#tmev').textContent = c.ev; $('#tmr').innerHTML = clockHTML(c, dd.value); if (path) history.replaceState(history.state, '', `#/govern/clock?k=${c.id}${dd.value ? '&d=' + dd.value : ''}`); };
   k.onchange = upd; dd.onchange = upd; dd.oninput = upd;
 }
 async function govView(parts, q) {
@@ -2466,7 +2473,7 @@ async function lawsView(parts, q) {
     <div class="grid g3" style="margin-top:14px">${Object.entries(SERIES).map(([k, [nm, yrs]]) => `<a class="card codecard" href="#/laws/${k}"><span class="t">${esc(nm)}</span><span class="c">${esc(yrs)} · ${(LAWS.counts[k] || 0).toLocaleString()}</span><span class="small muted">${esc(SERIES_NOTE[k])}</span></a>`).join('')}</div>
     <div class="sect"><h2>The most amended laws</h2></div><ul class="items lawlist">${top.map(lawRow).join('')}</ul>
     <div class="card flat small" style="margin-top:16px"><b>What is and is not here.</b> Texts are as enacted, transcribed by The LawPhil Project; they are not official, and later amendments are not written into them (the history panel shows them). Numbers missing from the source: ${['act', 'ca', 'ra', 'pd', 'bp'].filter(k => g[k]).map(k => `${SERIES[k][0]} ${g[k].missing}`).join(' · ')}. Not national statutes, so not here: implementing rules and regulations, agency circulars, Supreme Court rules and circulars, and local ordinances. See <a href="#/about">About → Coverage</a>.</div>`;
-    const run = () => { const v = $('#lsq').value; history.replaceState(null, '', '#/laws?q=' + encodeURIComponent(v)); const hits = lawSearch(v); $('#lsr').innerHTML = v.trim() ? (hits.length ? `<ul class="items lawlist">${hits.map(lawRow).join('')}</ul>${hits.length >= 150 ? '<p class="tiny muted">First 150 shown. Add a word.</p>' : ''}` : '<p class="muted small">Nothing in the titles matches. Try a number (RA 9262) or fewer words.</p>') : ''; };
+    const run = () => { const v = $('#lsq').value; history.replaceState(history.state, '', '#/laws?q=' + encodeURIComponent(v)); const hits = lawSearch(v); $('#lsr').innerHTML = v.trim() ? (hits.length ? `<ul class="items lawlist">${hits.map(lawRow).join('')}</ul>${hits.length >= 150 ? '<p class="tiny muted">First 150 shown. Add a word.</p>' : ''}` : '<p class="muted small">Nothing in the titles matches. Try a number (RA 9262) or fewer words.</p>') : ''; };
     $('#lsf').onsubmit = e => { e.preventDefault(); run(); };
     if (q.get('q')) run();
     return;
@@ -2661,7 +2668,25 @@ function readingPanel() {
 }
 applyTz();
 
+/* ---- back and forward. Each page the reader opens gets a number kept in the browser's own history entry, so the
+   two arrows know whether there is anywhere to go, and each page remembers how far down it was read. */
+let NAV = { i: 0, max: 0, y: {} }, navRestore = null, navBoot = true, navAt = 0;
+try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
+try { const o = JSON.parse(sessionStorage.getItem('sinag.nav') || 'null'); if (o && typeof o.i === 'number') NAV = { i: o.i, max: o.max || o.i, y: o.y || {} }; } catch (e) { /* storage not available */ }
+function navSave() { try { sessionStorage.setItem('sinag.nav', JSON.stringify(NAV)); } catch (e) { /* storage not available */ } }
+function navDraw() { const b = $('#nb'), f = $('#nf'); if (b) b.disabled = NAV.i <= 0; if (f) f.disabled = NAV.i >= NAV.max; }
+function navEnter() {
+  const st = history.state;
+  if (st && typeof st.i === 'number') { NAV.i = st.i; if (st.i > NAV.max) NAV.max = st.i; navRestore = NAV.y[st.i] || 0; }
+  else {
+    if (navBoot) NAV = { i: 0, max: 0, y: {} }; else { NAV.i += 1; NAV.max = NAV.i; for (const k of Object.keys(NAV.y)) if (+k >= NAV.i) delete NAV.y[k]; }
+    try { history.replaceState({ i: NAV.i }, ''); } catch (e) { /* history not writable here */ }
+    navRestore = null;
+  }
+  navBoot = false; navAt = NAV.i; navSave(); navDraw();
+}
 async function route() {
+  navEnter();
   const h = location.hash.replace(/^#\/?/, '');
   const [path0, qs] = h.split('?'); const path = path0.split('#')[0];
   const q = new URLSearchParams(qs || '');
@@ -2698,7 +2723,8 @@ async function route() {
     else if (parts[0] === 'govern') await govView(parts.slice(1), q);
     else if (parts[0] === 'about') await aboutView();
     else await home();
-    if (!['search'].includes(parts[0])) window.scrollTo(0, 0);
+    if (navRestore != null) { const y = navRestore; window.scrollTo(0, y); if (y > 0) setTimeout(() => { if (Math.abs(scrollY - y) > 4 && NAV.i === navAt) window.scrollTo(0, y); }, 80); }
+    else if (!['search'].includes(parts[0])) window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   } catch (e) {
     console.error(e);
@@ -2706,6 +2732,9 @@ async function route() {
   }
 }
 window.addEventListener('hashchange', route);
+$('#nb') && ($('#nb').onclick = () => { if (NAV.i > 0) history.back(); });
+$('#nf') && ($('#nf').onclick = () => { if (NAV.i < NAV.max) history.forward(); });
+{ let t = 0; window.addEventListener('scroll', () => { NAV.y[NAV.i] = Math.round(scrollY); clearTimeout(t); t = setTimeout(navSave, 250); }, { passive: true }); }
 $('.topsearch').addEventListener('submit', e => { e.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent($('#q').value); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent(e.target.value); } });
 $('#aa') && ($('#aa').onclick = readingPanel);
