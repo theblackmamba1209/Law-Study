@@ -1173,3 +1173,41 @@ form.row select{flex:0 1 auto}
   .row>.chip{flex:0 1 auto}
   .lk{white-space:normal}
 }
+/* digests: links between cases, where a case sits, doctrine threads */
+.dg.dgx a.dglink{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--blue) 55%,transparent);text-underline-offset:2px}
+.dg.dgx .d-x{border-left-color:color-mix(in srgb,var(--blue) 40%,var(--line));font:400 .9rem/1.5 var(--sans)}
+.dg.dgx .d-x b{color:var(--blue)}
+.dgthr{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:2px 0 6px;font-weight:600}
+.dgthr .chip{flex:none}
+.dgrw{display:flex;flex-wrap:wrap;gap:4px 14px}
+.dgrw a{font-family:var(--serif)}
+.dgwhere{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px;font-size:.86rem}
+.dgwhere a{display:inline-flex;gap:6px;align-items:baseline;color:var(--ink2);min-width:0;overflow-wrap:anywhere}
+.dgwhere .chip{flex:none}
+.dgcourse{margin-top:18px}
+.dgcourse>h2{margin:0 0 4px}
+.dgtopic{font:700 .66rem/1.6 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);margin:14px 0 6px;overflow-wrap:anywhere}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:8px 0 6px}
+.thcard{display:flex;flex-direction:column;gap:4px;min-width:0}
+.thcard .chip{align-self:flex-start}
+.thcard .cn{font:600 1rem/1.35 var(--serif)}
+.thread>h1{margin:4px 0 10px}
+.thread>p{font:400 1.02rem/1.65 var(--serif);max-width:72ch}
+.thlist{padding-left:1.4em;margin:14px 0;display:grid;gap:8px}
+.thlist li::marker{font:700 .9rem var(--sans);color:var(--ink3)}
+.thask{margin-top:14px}
+.thask details{margin-top:8px}
+.thask summary{cursor:pointer;font-weight:600}
+.thask p{margin:6px 0 0}
+.thcard[hidden],.dgcourse[hidden],.dgtopic[hidden]{display:none}
+/* courses joined: bridges between threads of different courses */
+.chip.xc{font:600 .62rem/1.4 var(--sans);vertical-align:middle;margin-left:4px;background:color-mix(in srgb,var(--gold) 22%,var(--card))}
+.thread h2.thx{margin:22px 0 8px}
+.bridge{margin:0 0 10px;min-width:0}
+.bridge a{display:inline-flex;gap:6px;align-items:baseline;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.bridge a .chip{flex:none}
+.bridge p{margin:6px 0 0}
+.bridges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px;margin:10px 0}
+.bpair{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.bjoin{color:var(--ink3);font-weight:700}
+.bridge.card[hidden]{display:none}

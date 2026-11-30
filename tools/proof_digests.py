@@ -27,7 +27,7 @@ for d in D:
     if div:
         dv = div.group(1).title().replace('En Banc', 'En Banc')
         if not d['b'].startswith(dv): flag(d, 'bench', f"decision header says {dv}; digest says: {d['b'][:40]}")
-    pm = re.search(r'(?:D\s*E\s*C\s*I\s*S\s*I\s*O\s*N|R\s*E\s*S\s*O\s*L\s*U\s*T\s*I\s*O\s*N)\.?\s+([A-Z][A-Za-zñÑ\-\.,\' ]{2,40}?),\s*(?:S\.A\.)?(?:C\.)?\s*J\s*[\.,]?\s*:', head) or re.search(r'(?:RESPONDENTS?|APPELLANTS?|APPELLEE|PETITIONERS?)\.?\s+([A-Z][A-Za-zñÑ\-\.,\' ]{2,40}?),\s*(?:C\.)?\s*J\s*[\.,]?\s*:', head)
+    pm = re.search(r'(?:D\s*E\s*C\s*I\s*S\s*I\s*O\s*N|R\s*E\s*S\s*O\s*L\s*U\s*T\s*I\s*O\s*N)\.?\s+([A-Z][A-Za-zñÑ\-\.,\' ]{2,40}?),\s*(?:S\.A\.)?(?:ACTING\s+|Acting\s+)?(?:C\.)?\s*J\s*[\.,]?\s*:', head) or re.search(r'(?:RESPONDENTS?|APPELLANTS?|APPELLEE|PETITIONERS?)\.?\s+([A-Z][A-Za-zñÑ\-\.,\' ]{2,40}?),\s*(?:C\.)?\s*J\s*[\.,]?\s*:', head)
     if pm:
         pon = pm.group(1).strip().title().replace('De Castro', 'De Castro').replace(' Jr.', ', Jr.').replace(',,', ',')
         last = re.sub(r'[^a-z]', '', pon.lower().replace('jr', '').replace('sr', ''))
@@ -69,9 +69,14 @@ for d in D:
 # ---- prose
 WORDS = set(w.strip().lower() for w in open('/usr/share/dict/words', errors='ignore')) if os.path.exists('/usr/share/dict/words') else None
 names = collections.Counter()
-for d in D:
-    parts = {'q': d['q'], 'f': d['f'], 'h': d['h'], 'doc': d['doc'], 'note': d['note']}
-    for i, r in enumerate(d['r']): parts['r%d' % (i + 1)] = r
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('digest_threads', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'digest_threads.py')); _tm = _iu.module_from_spec(_sp); _sp.loader.exec_module(_tm)
+TH = [{'_f': 'digest_threads.py', 'n': 'bridge: ' + b['a'] + ' / ' + b['b'], '_parts': {'why': b['why']}, '_ask': '?'} for b in getattr(_tm, 'B', [])] + [{'_f': 'digest_threads.py', 'n': 'course overview', '_parts': {'p%d' % (i + 1): x for i, x in enumerate(getattr(_tm, 'OVERVIEW', []))}, '_ask': '?'}] + [{'_f': 'digest_threads.py', 'n': 'thread: ' + t['title'], '_parts': {**{'p%d' % (i + 1): x for i, x in enumerate(t['text'])}, 'ask': t['ask'], 'approach': t['approach']}, '_ask': t['ask']} for t in _tm.T]
+for d in D + TH:
+    if '_parts' in d: parts = d['_parts']
+    else:
+        parts = {'q': d['q'], 'f': d['f'], 'h': d['h'], 'doc': d['doc'], 'note': d['note']}
+        for i, r in enumerate(d['r']): parts['r%d' % (i + 1)] = r
     for k, t in parts.items():
         if re.search(r'\b(\w+) \1\b', t) and not re.search(r'\b(that that|had had)\b', t): flag(d, 'doubled', k + ': ' + re.search(r'\b(\w+) \1\b', t).group(0))
         if '  ' in t or re.search(r'\s[,.;:?]', t) or re.search(r'[,;:][A-Za-z]', t): flag(d, 'spacing', k + ': ' + (re.search(r'.{12}(?:  |\s[,.;:?]|[,;:][A-Za-z]).{8}', t) or [''])[0] if re.search(r'.{12}(?:  |\s[,.;:?]|[,;:][A-Za-z]).{8}', t) else k)
@@ -88,8 +93,8 @@ for d in D:
             for w in re.findall(r"\b[a-z][a-z]{3,}\b", t):
                 if w not in WORDS and w.rstrip('s') not in WORDS and w.rstrip('ed') not in WORDS and w.rstrip('ing') not in WORDS and w[:-1] not in WORDS and w[:-2] not in WORDS and w[:-3] not in WORDS: names[w] += 1
         for nm in re.findall(r"\b[A-Z][a-zñ]+(?:[- ][A-Z][a-zñ]+)*\b", t): pass
-    if not d['q'].endswith('?'): flag(d, 'question', 'does not end with a question mark')
+    if not (d.get('q') or d.get('_ask')).endswith('?'): flag(d, 'question', 'does not end with a question mark')
     if re.search(r'\b(clearly|obviously|very|really|simply put|it is important to note)\b', ' '.join(parts.values()), re.I): flag(d, 'filler', re.search(r'.{20}\b(clearly|obviously|very|really|simply put|it is important to note)\b.{15}', ' '.join(parts.values()), re.I).group(0))
-print(len(D), 'digests checked;', len(issues), 'points to look at')
+print(len(D), 'digests and', len(TH), 'thread, bridge and overview texts checked;', len(issues), 'points to look at')
 for i in issues: print(' ·', i[0], '|', i[1][:34], '|', i[2], '|', i[3][:170])
 if WORDS: print('words not in the dictionary:', ', '.join(f"{w}×{n}" for w, n in sorted(names.items()))[:1500])

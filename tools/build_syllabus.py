@@ -121,7 +121,7 @@ def refs(text, default='rpc'):
 
 
 CASE_HINT = re.compile(r'\b(vs?\.?|versus)\s|^In [Rr]e\b|^Re:|^In the Matter|^People v|\bG\.?\s?R\.?\s|\bGR\b|\bSCRA\b|\bSRCA\b|\bPhil\.?\b|\bPHIL\b|\bA\.?\s?C\.?\s?No|\bA\.?\s?M\.?\s?No|\bI\.?C\.?J\.?|U\.S\. v')
-CITE_START = re.compile(r',?\s*(?:\[|\()?(?=(?:G\.?\s?R\.?|GR\b|A\.?\s?C\.?\s?No|A\.?\s?M\.?|AM\s|AC\s|\d{1,4}\s*(?:SCRA|SRCA|Phil\.?|PHIL|P\b|O\.G\.)|No[s]?\.\s*L?-?\d|L-\d|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d))')
+CITE_START = re.compile(r',?\s*(?:\[|\()?(?=(?:G\.?\s?R\.?|GR\b|A\.?\s?C\.?\s?No|A\.?\s?M\.?|AM\s|AC\s|\d{1,4}\s*(?:SCRA|SRCA|Phil\.?|PHIL|P\b|O\.G\.|US\b|S\b)|\d{4}\)\s*$|No[s]?\.\s*L?-?\d|L-\d|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d))')
 
 
 MONTHS = r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sept?\.?|Oct\.?|Nov\.?|Dec\.?)'
@@ -193,10 +193,15 @@ def is_case(line):
     t = re.sub(r'^(?:[ivxlc]{1,6}|[a-zA-Z]|\d{1,3})[.)]\s+', '', t)
     if len(t) < 6 or CONCEPT_PAIR.search(t):
         return False
+    if re.match(r'^(Section|Sec\.\s*\d|Art\.|Article|Articles|Rule|Canon|ARTICLE|A\.M\. No\. \d+-\d+-\d+-SC\s*$)', t):
+        return False
+    # an all-capitals short title ("GMA v. COMELEC, 734 SCRA 88", "SJS v. DDB 570 SCRA 410", "JMM v. CA – (supra)") is a case
+    # when it has parties on both sides of "v." and a reporter citation or "supra"; "Jr. v." and "V." count as well
+    caps_case = re.search(r"^(?:[A-Z]|\d+-[A-Z])[\w.,’'& -]{0,60}?[\w.]\s+[vV](?:s|ersus)?\.?\s+[A-Z0-9][\w.,’'& -]{0,80}?(?:[,–-]\s*|\s)(?:\d{1,4}\s*(?:SCRA|Phil|US|S)\b|L-\d|G\.?\s?R\.?|\(supra\)|\(\d{4}\)|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d)", t)
+    if caps_case:
+        return True
     # a heading such as "Pacta Sunt Servanda:" or "Statute of the ICJ" with no party names and no citation
     if not re.search(r'\w\s+(vs?\.?|versus)\s|^In [Rr]e\b|^Re:|^In the Matter|G\.?\s?R\.?\s|\bGR\b|\bGRN\b|SCRA|\d\s*Phil\.?\b|\d\s*PHIL\b|A\.?\s?C\.?\s?No|A\.?\s?M\.?\s?No|\bCase\b|Advisory Opinion|U\.S\. v', t):
-        return False
-    if re.match(r'^(Section|Sec\.|Art\.|Article|Articles|Rule|Canon|ARTICLE|A\.M\. No\. \d+-\d+-\d+-SC\s*$)', t):
         return False
     return bool(CASE_HINT.search(t)) and bool(re.search(r'[A-Z][a-z]', t))
 

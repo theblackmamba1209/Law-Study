@@ -1032,45 +1032,103 @@ async function loadDg() { if (!DG) DG = await getJSON('data/digests.json?v=' + (
 const dgKey = (k, n, c) => DG && DG.by[k + '|' + n + '|' + (c || '')];
 const dgSlug = k => k.replace(/\s+/g, '-');
 const DGV = { full: ['read in full', 'The whole decision was read before this digest was written.'], parts: ['checked against the decision', 'The facts, issues, ruling and dispositive portion were read in the decision text and each statement here was checked against it. Long opinions were not read line by line.'] };
-function digestBody(d) {
+// names of other digested cases become links; longest first, each linked once, never inside a link already made
+function dgLink(text, ms, self) {
+  let h = esc(text); const marks = [];
+  (ms || []).filter(([, k]) => k !== self && DG && DG.d[k]).sort((a, b) => b[0].length - a[0].length).forEach(([nm, k]) => {
+    const e = esc(nm), at = h.indexOf(e); if (at < 0) return;
+    marks.push(`<a class="dglink" href="#/digest/${dgSlug(k)}">${e}</a>`);
+    h = h.slice(0, at) + '\u0000' + (marks.length - 1) + '\u0001' + h.slice(at + e.length);
+  });
+  return h.replace(/\u0000(\d+)\u0001/g, (_, n) => marks[+n]);
+}
+const dgThreads = key => ((DG && DG.th) || []).filter(t => t.keys.includes(key));
+function digestBody(d, key) {
+  const ms = (DG && DG.x && DG.x[key]) || [], L = t => dgLink(t, ms, key);
+  const by = DG && DG.x ? Object.entries(DG.x).filter(([k, v]) => k !== key && v.some(([, kk]) => kk === key)).map(([k]) => k) : [];
+  const th = key ? dgThreads(key) : [];
+  const rw = [...ms.map(([, k]) => k), ...by].filter((k, i, a) => a.indexOf(k) === i && DG.d[k]);
   return `<div class="dg dgx">
     <div class="d-i"><b>The question</b>${esc(d.q)}</div>
-    <div class="d-f"><b>Facts</b>${esc(d.f)}</div>
-    <div class="d-r"><b>Held</b>${esc(d.h)}</div>
-    <div class="d-s"><b>Reasoning</b><ol>${d.r.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-    <div class="d-w"><b>Doctrine</b>${esc(d.doc)}</div>
-    <div class="d-n"><b>A judge’s note</b>${esc(d.note)}</div>
+    <div class="d-f"><b>Facts</b>${L(d.f)}</div>
+    <div class="d-r"><b>Held</b>${L(d.h)}</div>
+    <div class="d-s"><b>Reasoning</b><ol>${d.r.map(x => `<li>${L(x)}</li>`).join('')}</ol></div>
+    <div class="d-w"><b>Doctrine</b>${L(d.doc)}</div>
+    <div class="d-n"><b>A judge’s note</b>${L(d.note)}</div>
+    ${th.length || rw.length ? `<div class="d-x"><b>Read with</b>${th.map(t => `<a class="dgthr" href="#/thread/${t.id}"><span class="chip">Thread</span> ${esc(t.title)} <span class="tiny muted">· case ${t.keys.indexOf(key) + 1} of ${t.keys.length}</span></a>`).join('')}${rw.length ? `<span class="dgrw">${rw.map(k => `<a href="#/digest/${dgSlug(k)}">${esc(DG.d[k].n)}</a>`).join('')}</span>` : ''}</div>` : ''}
     <div class="tiny muted d-b">${esc(d.b)} · <span title="${esc(DGV[d.v][1])}">${DGV[d.v][0]}</span></div></div>`;
 }
 function digestFold(key) {
   const d = key && DG.d[key]; if (!d) return '';
-  return `<details class="dgst"><summary><span class="chip ok">Digest</span><span class="dq">${esc(d.q)}</span></summary>${digestBody(d)}<p class="tiny" style="margin:8px 0 0"><a href="#/digest/${dgSlug(key)}">Open this digest on its own page</a></p></details>`;
+  return `<details class="dgst"><summary><span class="chip ok">Digest</span><span class="dq">${esc(d.q)}</span></summary>${digestBody(d, key)}<p class="tiny" style="margin:8px 0 0"><a href="#/digest/${dgSlug(key)}">Open this digest on its own page</a></p></details>`;
+}
+// the digests of a course in the order its syllabus assigns them, then any not reached by that course
+const dgOrder = cid => (DG.o && DG.o[cid]) || [];
+async function threadView(id) {
+  setNav('syllabus');
+  const [dg, sy] = await Promise.all([loadDg(), loadSyllabus(), loadShifts()]);
+  const ths = dg.th || [], i = ths.findIndex(t => t.id === id), t = ths[i];
+  if (!t) { main.innerHTML = '<div class="empty">That thread is not here. <a href="#/digests">All digests</a></div>'; return; }
+  const title = c => (sy.courses.find(x => x.id === c) || {}).title || c;
+  const nav = (j, lab) => ths[j] ? `<a class="btn ghost" href="#/thread/${ths[j].id}">${lab} ${esc(ths[j].title)}</a>` : '';
+  main.innerHTML = `<p class="small"><a href="#/digests">← All digests</a></p>
+    <article class="thread"><div class="tiny muted">Doctrine thread · ${esc(title(t.c).split(' (')[0])}</div><h1>${esc(t.title)}</h1>
+    ${t.text.map(p => `<p>${dgLink(p, t.m)}</p>`).join('')}
+    <ol class="thlist">${t.keys.map(k => { const cs = Object.keys((dg.tp || {})[k] || {}), other = cs.length && !cs.includes(t.c); return `<li><a class="card flat dgrow" href="#/digest/${dgSlug(k)}"><span class="cn">${esc(dg.d[k].n)}${other ? ` <span class="chip xc">from ${esc(title(cs[0]).split(' (')[0])}</span>` : ''}</span><span class="cc">${esc(dg.d[k].c)}</span><span class="small">${esc(dg.d[k].doc)}</span></a></li>`; }).join('')}</ol>
+    <div class="note blue thask"><b>Try it</b> ${esc(t.ask)}<details><summary>How to approach it</summary><p>${dgLink(t.approach, t.m)}</p></details></div>
+    ${(() => { const bs = (dg.br || []).filter(x => x.a === t.id || x.b === t.id); return bs.length ? `<h2 class="thx">Across the courses</h2>${bs.map(x => { const o = ths.find(y => y.id === (x.a === t.id ? x.b : x.a)); return `<div class="bridge"><a href="#/thread/${o.id}"><span class="chip">${esc(title(o.c).split(' (')[0])}</span> ${esc(o.title)}</a><p>${dgLink(x.why, x.m)}</p></div>`; }).join('')}` : ''; })()}</article>
+    <p class="small muted">A thread is a reading order and a synthesis written from the digests above. It adds no fact that is not in them; read the decisions before you cite them.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${nav(i - 1, '←')}<span class="spacer"></span>${nav(i + 1, '→')}</div>`;
 }
 async function digestView(slug) {
   setNav('syllabus');
   const [dg, sy] = await Promise.all([loadDg(), loadSyllabus(), loadShifts()]);
   const title = id => (sy.courses.find(c => c.id === id) || {}).title || id;
+  const short = id => title(id).split(' (')[0];
   if (slug) {
     const key = Object.keys(dg.d).find(k => dgSlug(k) === slug), d = key && dg.d[key];
     if (!d) { main.innerHTML = '<div class="empty">That digest is not here. <a href="#/digests">All digests</a></div>'; return; }
-    const keys = Object.keys(dg.d), i = keys.indexOf(key);
-    const where = Object.entries(dg.by).filter(([, v]) => v === key).map(([k]) => k.split('|')[0]);
-    const nav = (j, lab) => keys[j] ? `<a class="btn ghost" href="#/digest/${dgSlug(keys[j])}">${lab} ${esc(dg.d[keys[j]].n)}</a>` : '';
+    const tp = (dg.tp || {})[key] || {}, cs = Object.keys(tp);
+    // previous and next follow the syllabus of the first course that assigns the case
+    const cid = cs[0], seq = cid ? dgOrder(cid) : Object.keys(dg.d), i = seq.indexOf(key);
+    const nav = (j, lab) => seq[j] ? `<a class="btn ghost" href="#/digest/${dgSlug(seq[j])}">${lab} ${esc(dg.d[seq[j]].n)}</a>` : '';
     main.innerHTML = `<p class="small"><a href="#/digests">← All digests</a></p>
-      <article class="case dgpage"><h1 class="cn">${esc(d.n)}</h1><div class="cc">${esc(d.c)}${shiftMark(d.n, d.c)}</div>${digestBody(d)}</article>
-      <p class="small muted">Assigned in: ${[...new Set(where)].map(w => `<a href="#/syllabus/${w}?q=${encodeURIComponent(d.n.split(' v. ')[0].split(',')[0])}">${esc(title(w))}</a>`).join(' · ') || 'no syllabus on file'}. A digest is a guide to the decision, not a substitute for it. Read the decision before you cite it.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">${nav(i - 1, '←')}<span class="spacer"></span>${nav(i + 1, '→')}</div>`;
+      <article class="case dgpage"><h1 class="cn">${esc(d.n)}</h1><div class="cc">${esc(d.c)}${shiftMark(d.n, d.c)}</div>
+      ${cs.length ? `<div class="dgwhere">${cs.map(c => `<a href="#/syllabus/${c}?q=${encodeURIComponent(d.n.split(' v. ')[0].split(',')[0])}"><span class="chip">${esc(short(c))}</span> ${esc(tp[c] || 'syllabus')}</a>`).join('')}</div>` : ''}
+      ${digestBody(d, key)}</article>
+      <p class="small muted">${cs.length ? '' : 'No syllabus on file assigns this case. '}A digest is a guide to the decision, not a substitute for it. Read the decision before you cite it.</p>
+      ${cid ? `<p class="tiny muted" style="margin:10px 0 4px">${esc(short(cid))} syllabus order: case ${i + 1} of ${seq.length} digested</p>` : ''}
+      <div class="row" style="gap:8px;flex-wrap:wrap">${nav(i - 1, '←')}<span class="spacer"></span>${nav(i + 1, '→')}</div>`;
     return;
   }
   const st = Object.entries(dg.stats || {});
-  const inC = {}; for (const [k, v] of Object.entries(dg.by)) (inC[v] = inC[v] || new Set()).add(k.split('|')[0]);
-  const short = id => title(id).split(' (')[0];
+  const row = (k, c) => { const d = dg.d[k], inC = Object.keys((dg.tp || {})[k] || {}); return `<a class="card flat dgrow" href="#/digest/${dgSlug(k)}" data-c="${inC.join(' ')}" data-t="${esc((d.n + ' ' + d.c + ' ' + d.q + ' ' + d.doc).toLowerCase())}"><span class="cn">${esc(d.n)}</span><span class="cc">${esc(d.c)}${inC.length > 1 ? ' · also in ' + inC.filter(x => x !== c).map(x => esc(short(x))).join(', ') : ''}</span><span class="small">${esc(d.doc)}</span></a>`; };
+  const groups = st.map(([c]) => {
+    let last = null, html = '';
+    for (const k of dgOrder(c)) { const t = (dg.tp[k] || {})[c] || ''; if (t !== last) { html += `<div class="dgtopic">${esc(t || 'Other cases')}</div>`; last = t; } html += row(k, c); }
+    return `<section class="dgcourse" data-c="${c}"><h2>${esc(short(c))}</h2>${html}</section>`;
+  }).join('');
+  const ths = dg.th || [];
   main.innerHTML = `<p class="small"><a href="#/syllabus">← Syllabus</a></p><h1>Case digests</h1>
-    <p class="muted">Each digest here was written after reading the decision itself: the question, the facts that mattered, what the Court held and why, the doctrine to carry, and a note on how far the case goes. A chip on each says how it was checked.</p>
+    <p class="muted">Each digest here was written after reading the decision itself: the question, the facts that mattered, what the Court held and why, the doctrine to carry, and a note on how far the case goes. A chip on each says how it was checked. They are listed in the order the syllabus assigns them, under its topics.</p>
     <div class="note blue" style="margin:10px 0"><b>${Object.keys(dg.d).length} digests so far.</b> ${st.map(([k, v]) => `${esc(title(k))}: ${v.done} of ${v.total.toLocaleString()} case entries`).join('. ')}. Cases without a digest are still listed in the syllabus as citations. Decisions before 2005 are not yet in the text collection the digests are written from.</div>
-    <div class="row dgf" style="margin:6px 0 12px"><input id="dgq" placeholder="Filter by case name or word" aria-label="Filter the digests" style="flex:1 1 220px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card)">${st.length > 1 ? `<select id="dgc" aria-label="Course" style="padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card)"><option value="">All courses</option>${st.map(([k]) => `<option value="${k}">${esc(short(k))}</option>`).join('')}</select>` : ''}</div>
-    <div id="dgl">${Object.entries(dg.d).map(([k, d]) => `<a class="card flat dgrow" href="#/digest/${dgSlug(k)}" data-c="${[...(inC[k] || [])].join(' ')}" data-t="${esc((d.n + ' ' + d.c + ' ' + d.q + ' ' + d.doc).toLowerCase())}"><span class="cn">${esc(d.n)}</span><span class="cc">${esc(d.c)} · ${[...(inC[k] || [])].map(c => esc(short(c))).join(', ')}</span><span class="small">${esc(d.doc)}</span></a>`).join('')}</div>`;
-  const flt = () => { const t = $('#dgq').value.trim().toLowerCase(), c = $('#dgc') ? $('#dgc').value : ''; $$('.dgrow').forEach(a => a.hidden = (!!t && !a.dataset.t.includes(t)) || (!!c && !a.dataset.c.split(' ').includes(c))); };
+    ${ths.length ? `<h2 style="margin-top:18px">Doctrine threads</h2><p class="small muted">Read these first or last: each takes the digested cases on one doctrine in order and shows how they fit, then sets a problem.</p><div class="thgrid">${ths.map(t => `<a class="card flat thcard" href="#/thread/${t.id}" data-c="${t.c}"><span class="chip">${esc(short(t.c))}</span><span class="cn">${esc(t.title)}</span><span class="small muted">${t.keys.length} cases: ${t.keys.map(k => esc((dg.s || {})[k] || dg.d[k].n)).join(' · ')}</span></a>`).join('')}</div>${(dg.br || []).length ? `<h2 style="margin-top:18px">How the courses connect</h2>${(dg.ov || []).map(p => `<p class="small" style="max-width:72ch">${esc(p)}</p>`).join('')}<div class="bridges">${dg.br.map(x => { const A = ths.find(y => y.id === x.a), Bt = ths.find(y => y.id === x.b); return `<div class="bridge card flat" data-c="${A.c} ${Bt.c}"><div class="bpair"><a href="#/thread/${A.id}"><span class="chip">${esc(short(A.c))}</span> ${esc(A.title)}</a><span class="bjoin" aria-hidden="true">↔</span><a href="#/thread/${Bt.id}"><span class="chip">${esc(short(Bt.c))}</span> ${esc(Bt.title)}</a></div><p class="small">${dgLink(x.why, x.m)}</p></div>`; }).join('')}</div>` : ''}` : ''}
+    <div class="row dgf" style="margin:16px 0 12px"><input id="dgq" placeholder="Filter by case name or word" aria-label="Filter the digests" style="flex:1 1 220px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card)">${st.length > 1 ? `<select id="dgc" aria-label="Course" style="padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card)"><option value="">All courses</option>${st.map(([k]) => `<option value="${k}">${esc(short(k))}</option>`).join('')}</select>` : ''}</div>
+    <div id="dgl">${groups}</div>`;
+  const flt = () => {
+    const t = $('#dgq').value.trim().toLowerCase(), c = $('#dgc') ? $('#dgc').value : '';
+    $$('.dgcourse').forEach(sec => {
+      const on = !c || sec.dataset.c === c; let any = false, head = null, headAny = false;
+      [...sec.children].forEach(el => {
+        if (el.classList.contains('dgtopic')) { if (head) head.hidden = !headAny; head = el; headAny = false; return; }
+        if (!el.classList.contains('dgrow')) return;
+        const show = on && (!t || el.dataset.t.includes(t)); el.hidden = !show; if (show) { any = true; headAny = true; }
+      });
+      if (head) head.hidden = !headAny; sec.hidden = !any;
+    });
+    $$('.thcard').forEach(a => a.hidden = !!c && a.dataset.c !== c);
+    $$('.bridge.card').forEach(a => a.hidden = !!c && !a.dataset.c.split(' ').includes(c));
+  };
   $('#dgq').oninput = flt; if ($('#dgc')) $('#dgc').onchange = flt;
 }
 function recentHTML(rec, withProv) {
@@ -1942,7 +2000,7 @@ async function syllabusView(id, q) {
 async function aboutView() {
   setNav('about');
   let pr = null; try { pr = await getJSON('data/proofreading.json?v=' + CAT.built); } catch (e) {}
-  await loadOv();
+  await loadOv(); await loadDg();
   main.innerHTML = `<div style="max-width:820px"><h1>About Sinag · Codal Studio</h1>
   <p>The codal provision is the backbone. Everything else — explanations, cases, drills — hangs on the verbatim text.</p>
   <h2>How this is designed</h2>
@@ -1996,7 +2054,7 @@ async function aboutView() {
   <li>Recent rulings (2023–2026): checked against the decisions on LawPhil, the SC E-Library and Supreme Court releases, or reputable news reports of them. Each ruling is marked by how it was verified; holdings are written in our own words.</li></ul>
   <div class="note">Statutes, decrees and executive issuances are works of the Government and carry no copyright (RA 8293, Sec. 176.1). None of these sources is the official text. Before you cite a provision in a pleading, check the Official Gazette or the certified copy.</div>
   <h2 style="margin-top:20px">What is explained, and what is not yet</h2>
-  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: ${CAT.digests ? `${CAT.digests} syllabus cases have a full digest written after reading the decision itself (<a href="#/digests">the digests</a>); each says how it was checked, and the work is going through Constitutional Law 2, Criminal Law 1 and Criminal Law 2 in syllabus order. ` : ''}Shorter digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine. The rest of the textbook and syllabus lists are citations, to be read in the reports; decisions before 2005 are not yet in the text collection the digests are written from. Nothing here is a substitute for the decision or the official text.</p>
+  <p class="small">Every one of the ${CAT.codes.length} texts in the study library has an overview written for it. ${OV && OV.stats ? `${OV.stats.own.toLocaleString()} provisions have an explanation written for that provision, and ${OV.stats.clause.toLocaleString()} more carry the explanation of the standard clause they are (effectivity, repeal, separability and the like).` : ''} Every other provision shows where it sits in its law and is taken apart sentence by sentence from its own text. The ${Object.values(CAT.laws || {}).reduce((a, b) => a + b, 0).toLocaleString()} statutes in the full library carry their text and amendment history only. Cases: ${CAT.digests ? `${CAT.digests} syllabus cases have a full digest written after reading the decision itself (<a href="#/digests">the digests</a>); each says how it was checked, and the work is going through Constitutional Law 2, Criminal Law 1 and Criminal Law 2 in syllabus order. Digests that discuss one another link to each other, and ${DG && DG.th ? DG.th.length + ' ' : ''}doctrine threads take the digested cases on one doctrine in reading order, show how they fit, and end with a problem. ` : ''}Shorter digests and holdings are written for the cases in the notes, the recent rulings, and the changes of doctrine. The rest of the textbook and syllabus lists are citations, to be read in the reports; decisions before 2005 are not yet in the text collection the digests are written from. Nothing here is a substitute for the decision or the official text.</p>
   <h2 style="margin-top:20px">Proofreading</h2>
   <p class="small">Every text went through: (1) removal of LawPhil anti-copying watermarks and markup; (2) numbering checks for gaps, duplicates and merged provisions; (3) automatic flags for repeated words, unbalanced parentheses and broken hyphenation; (4) for Civil Code Arts. 1157–1439, a word-by-word comparison with the codal text printed in De Leon; (5) separation of provisions the source had run into the preceding one (e.g. Civil Code Arts. 213, 437, 1602, 2075) — using the source’s own words; (6) a spelling and transcription pass over every text: slips in the source transcription (“Commisssioner”, “the the”, a stray full stop inside a sentence, words dropped from PD 1083 Art. 27 or RPC Art. 21) are corrected, and the provision lists each correction; (7) for the Administrative Code, a last pass that removes OCR debris (stray marks, page numbers, running heads), reads garbled words from the scan or the LawPhil text, restores headings the OCR had read as text, and rejoins paragraphs broken at a line or page end. (8) the case lists were checked against one another: where the same reported case appeared with two spellings, or a reporter volume and a year that cannot go together, the slip is corrected and logged under “cases”. Each correction is shown on the provision it touches with its basis, or in the log below. Typography (dashes, spacing) is normalized; words of the law are never silently changed.</p>
   ${pr ? `<div class="card flat small" style="overflow-x:auto"><b>Correction log (${pr.errata.length})</b><table class="table">${pr.errata.map(e => `<tr><td>${esc(e.code)}</td><td>${esc(e.n)}</td><td>${esc(e.note)}</td><td>${e.applied ? '✓' : '—'}</td></tr>`).join('')}</table>
@@ -2715,6 +2773,7 @@ async function route() {
     else if (parts[0] === 'shifts') await shiftsView(parts[1]);
     else if (parts[0] === 'digests') await digestView();
     else if (parts[0] === 'digest') await digestView(parts[1]);
+    else if (parts[0] === 'thread') await threadView(parts[1]);
     else if (parts[0] === 'laws') await lawsView(parts.slice(1), q);
     else if (parts[0] === 'law') await lawView(parts[1]);
     else if (parts[0] === 'history') await historyView();
