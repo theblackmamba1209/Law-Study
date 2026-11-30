@@ -17,6 +17,8 @@ const fs = require('fs');
     if (/  |\s[,.;]| ,|—|\bteh\b|\b(\w+) \1\b/.test(all.replace(/\b(that that|had had)\b/g, ''))) errs.push(k + ' typography: ' + (all.match(/  |\s[,.;]|—|\b(\w+) \1\b/) || [''])[0]);
     const num = k.replace(/\D/g, ''); if (!d.c.includes(num)) errs.push(k + ' citation does not carry its docket number');
   }
+  // every digest's docket, date, division and ponente must agree with the header of the decision it was written from, and its prose must be clean
+  try { const out = require('child_process').execFileSync('python3', ['-I', __dirname + '/proof_digests.py'], { encoding: 'utf8' }); if (!/ 0 points to look at/.test(out)) errs.push('proofreading: ' + out.split('\n').slice(0, 6).join(' | ')); } catch (e) { errs.push('proofreading could not run: ' + e.message.slice(0, 120)); }
   if (!Object.values(dg.by).every(k => dg.d[k])) errs.push('a syllabus entry points at a missing digest');
   if (keys.some(k => !Object.values(dg.by).includes(k))) errs.push('a digest is not attached to any syllabus entry');
   if (!dg.stats.cl2 || dg.stats.cl2.done < 30 || dg.stats.cl2.total !== 1974) errs.push('cl2 stats ' + JSON.stringify(dg.stats.cl2));
