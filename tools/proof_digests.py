@@ -54,7 +54,17 @@ for d in D:
     def _plain(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
     pb = _plain(body)
     GENERIC = {'Supreme', 'Several', 'Thirty', 'Earlier', 'Decree', 'Presidential', 'Republic', 'Court', 'Appeals', 'According', 'Later', 'Meanwhile', 'When', 'After', 'Before', 'There', 'They', 'That', 'This', 'Both', 'Only', 'Each', 'Other', 'Under', 'Clearances', 'Goods', 'Police', 'Soldiers'}
-    for nm in sorted(set(re.findall(r"\b[A-ZÑ][a-zñáéíóú]{3,}\b", d['f'])) - GENERIC):
+    global _VOCAB
+    if '_VOCAB' not in globals():
+        _VOCAB = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vocab_lower.txt')).read().split())
+    def _names(t):
+        out = set()
+        for m in re.finditer(r"\b[A-ZÑ][a-zñáéíóú]{3,}\b", t):
+            before = t[:m.start()].rstrip()
+            if (not before or before[-1] in '.?!:“') and m.group(0).lower() in _VOCAB: continue   # an ordinary word opening a sentence is not a name
+            out.add(m.group(0))
+        return out
+    for nm in sorted(_names(d['f']) - GENERIC):
         if _plain(nm) not in pb and _plain(nm).rstrip('s') not in pb: flag(d, 'name-in-facts', f"{nm} appears in the facts but not in the decision text")
 # ---- prose
 WORDS = set(w.strip().lower() for w in open('/usr/share/dict/words', errors='ignore')) if os.path.exists('/usr/share/dict/words') else None
