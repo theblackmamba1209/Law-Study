@@ -34,7 +34,10 @@ for d in D:
         mine = re.sub(r'[^a-z]', '', d['b'].split('·')[1].lower().replace('jr', '').replace('sr', '').replace('resolution', '')) if '·' in d['b'] else ''
         if last[:6] not in mine: flag(d, 'ponente', f"decision header: {pm.group(1).strip()}; digest: {d['b'].split('·')[1].strip() if '·' in d['b'] else d['b']}")
     else: flag(d, 'ponente?', 'could not read the ponente from the header: ' + re.sub(r'\s+', ' ', head[200:330]))
-    if ('Resolution' in d['b']) != bool(re.search(r'R\s*E\s*S\s*O\s*L\s*U\s*T\s*I\s*O\s*N', head[:9000].split('SO ORDERED')[0][:9000])) : flag(d, 'kind', 'Decision/Resolution label differs from the header')
+    # the label that stands directly before the ponente line decides; capitals elsewhere (for example in assigned errors) do not
+    lab = re.search(r'\b(D\s*E\s*C\s*I\s*S\s*I\s*O\s*N|R\s*E\s*S\s*O\s*L\s*U\s*T\s*I\s*O\s*N)\b\s+(?:PER CURIAM|[A-ZÑ][A-Za-zñÑ .,\-]{1,40}?,\s*(?:C\.\s*)?J\.?\s*:)', head[:9000])
+    isres = lab.group(1).replace(' ', '').startswith('R') if lab else bool(re.search(r'R\s*E\s*S\s*O\s*L\s*U\s*T\s*I\s*O\s*N', head[:9000].split('SO ORDERED')[0][:9000]))
+    if ('Resolution' in d['b']) != isres: flag(d, 'kind', 'Decision/Resolution label differs from the header')
     # every year and peso figure quoted in the digest should occur in the decision
     body = open(p, encoding='utf-8', errors='replace').read()
     txt = ' '.join([d['q'], d['f'], d['h']] + d['r'])
@@ -46,6 +49,13 @@ for d in D:
         mo, dy, yy = re.match(r'(\w+) (\d+), (\d+)', dt).groups()
         alts = [dt, f"{dy} {mo} {yy}", f"{mo} {int(dy):02d}, {yy}", f"{mo} {dy} , {yy}", f"{dy} th day of {mo}, {yy}", f"{dy}th day of {mo}, {yy}", f"{dy} {mo}, {yy}"]
         if not any(a in body for a in alts) and not re.search(r'%s\s*(?:st|nd|rd|th)?\s*day of\s*%s,?\s*%s' % (dy, mo, yy), body) and not re.search(r'%s\s+%s\s*,\s*%s' % (mo, dy, yy), body): flag(d, 'date-in-facts', f"{dt} not found in the decision text")
+    # every proper name in the facts should occur in the decision (accents and case ignored)
+    import unicodedata
+    def _plain(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
+    pb = _plain(body)
+    GENERIC = {'Supreme', 'Several', 'Thirty', 'Earlier', 'Decree', 'Presidential', 'Republic', 'Court', 'Appeals', 'According', 'Later', 'Meanwhile', 'When', 'After', 'Before', 'There', 'They', 'That', 'This', 'Both', 'Only', 'Each', 'Other', 'Under', 'Clearances', 'Goods', 'Police', 'Soldiers'}
+    for nm in sorted(set(re.findall(r"\b[A-ZÑ][a-zñáéíóú]{3,}\b", d['f'])) - GENERIC):
+        if _plain(nm) not in pb and _plain(nm).rstrip('s') not in pb: flag(d, 'name-in-facts', f"{nm} appears in the facts but not in the decision text")
 # ---- prose
 WORDS = set(w.strip().lower() for w in open('/usr/share/dict/words', errors='ignore')) if os.path.exists('/usr/share/dict/words') else None
 names = collections.Counter()
