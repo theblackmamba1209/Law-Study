@@ -94,7 +94,7 @@ for t in tm.T:
 # a short label for lists: the name a student would say aloud
 LABEL = {'GR 208261': 'PAGCOR', 'GR 202943': 'Philip Morris', 'GR 156052': 'SJS v. Atienza', 'GR 153675': 'Olalia', 'GR 207342': 'Muñoz',
          'GR 178923': 'Magno', 'GR 221318': 'Kabataan', 'GR 164774': 'Star Paper', 'GR 181409': 'Carungcong', 'GR 212140': 'Estrada',
-         'GR 211362': 'Cudia', 'GR 206794': 'Bankers Association', 'GR 211356': 'Aquino', 'GR 161107': 'Fernando', 'GR 211833': 'Villanueva v. JBC', 'GR 160351': 'Villanueva v. People'}
+         'GR 211362': 'Cudia', 'GR 206794': 'Bankers Association', 'GR 211356': 'Aquino', 'GR 161107': 'Fernando', 'GR 211833': 'Villanueva v. JBC', 'GR 160351': 'Villanueva v. People', 'GR 192565': 'Union Bank', 'GR 223451': 'Trillanes'}
 def label(d):
     if d['k'] in LABEL: return LABEL[d['k']]
     a, _, b2 = d['n'].partition(' v. ')
